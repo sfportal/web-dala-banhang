@@ -23,7 +23,7 @@ export async function docsAccess(env, request, url, formKey) {
   return { ok: true, cookie: `${COOKIE}=${await cookieValue(hash)}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax` };
 }
 
-// Markdown tối giản: tiêu đề, đoạn, danh sách, bảng, **đậm**, `code`, [link](url)
+// Markdown tối giản: tiêu đề, đoạn, danh sách, bảng, khối ```code```, **đậm**, `code`, [link](url)
 function inline(s) {
   return esc(s)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
@@ -41,6 +41,13 @@ export function mdToHtml(md) {
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
     let m;
+    if (l.startsWith('```')) {
+      flush();
+      const code = [];
+      for (i++; i < lines.length && !lines[i].startsWith('```'); i++) code.push(lines[i]);
+      out.push(`<pre><code>${esc(code.join('\n'))}</code></pre>`);
+      continue;
+    }
     if (!l.trim()) { flush(); continue; }
     if ((m = l.match(/^(#{1,4})\s+(.*)$/))) {
       flush();

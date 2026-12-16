@@ -100,6 +100,14 @@ Vào **Cài đặt → SEO & đo lường** để nhập GA4, Meta Pixel, TikTok
 - Admin → Cài đặt → Phiên bản & cập nhật hiện bản đang chạy, commit, migration mới nhất và nhật ký. `GET /api/version` trả phiên bản cho công cụ giám sát.
 - Quay lại bản trước: Cloudflare Dashboard → Workers → dala-shop → Deployments → Rollback. Thao tác này chỉ đổi mã nguồn, không hoàn tác migration cơ sở dữ liệu.
 
+## Kết nối cho bên thứ ba (API, Webhook, MCP)
+
+- Tài liệu công khai: `/developers` (Markdown: `/developers.md`), OpenAPI: `/openapi.json`, `/llms.txt`.
+- API đối tác `/api/v1/*`: báo cáo kinh doanh, đơn hàng, khách hàng, tồn kho, cộng tác viên. Xác thực bằng khoá API, mỗi khoá có danh sách quyền.
+- Webhook gửi ra có chữ ký HMAC-SHA256 (`X-DaLa-Signature`), tự gửi lại khi lỗi.
+- Máy chủ MCP `/mcp` (Streamable HTTP) cho Claude, ChatGPT và AI agent.
+- Tạo, thu hồi khoá API và webhook tại **Quản trị → API, Webhook & MCP**.
+
 ## Quy tắc nghiệp vụ chính
 
 - **Doanh số tính hoa hồng**: tiền hàng sau khi trừ giảm giá theo tỷ lệ, không tính phí ship. Món nào tắt "Tính hoa hồng" sẽ bị loại.
@@ -126,6 +134,9 @@ Giá, combo đề xuất, dữ liệu lô hàng và bài viết trong `migration
 src/lib/          commission.js (hoa hồng), catalog.js (giá, flash, giỏ), orders.js (đơn, thanh toán, cron),
                   shipping.js (Goship qua Thu-Chi + dự phòng), integrations.js (trạng thái tích hợp), payment.js (SePay/Thu-Chi), db.js, util.js, content.js
 src/server/api.js API công khai, /api/aff/* (CTV), /api/admin/* (quản trị)
+src/server/v1.js  API đối tác /api/v1/* (khoá API theo quyền); mcp.js: máy chủ MCP tại /mcp
+src/lib/          partner.js (khoá API, truy vấn nghiệp vụ), webhooks.js (webhook gửi ra), serialize.js, openapi.js
+docs/             developers.md (tài liệu công khai tại /developers), tai-lieu-he-thong.md (tài liệu nội bộ tại /tai-lieu)
 src/pages/        trang cửa hàng (Astro), ctv.astro, admin.astro
 public/assets/    css, js (store, checkout, order, ctv, admin), ảnh sản phẩm đã tách nền
 migrations/       0001_init.sql (bảng), 0002_seed.sql (dữ liệu khởi tạo, sinh từ scripts/gen-seed.py)
