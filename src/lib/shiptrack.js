@@ -2,6 +2,7 @@
 import { first, run, getSetting, setSetting } from './db.js';
 import { setOrderStatus, logOrderEvent } from './orders.js';
 import { GOSHIP_STATUS, listShipmentUpdates, getShipment } from './shipping.js';
+import { emitOrder } from './webhooks.js';
 
 const SKIP_LOG = [909, 910, 911, 912]; // mốc đối soát nội bộ, khách không cần thấy
 
@@ -13,6 +14,7 @@ export async function applyShipmentUpdate(env, o, upd) {
     goship_id=COALESCE(goship_id, ?), shipping_cost=COALESCE(?, shipping_cost), updated_at=datetime('now') WHERE id=?`,
   Number.isFinite(st) ? String(st) : null, text, upd.tracking_number || null, upd.tracking_url || null, upd.gcode || null, Number(upd.fee) || null, o.id);
   if (!Number.isFinite(st)) return;
+  if (!SKIP_LOG.includes(st)) await emitOrder(env, 'order.shipment_updated', o.id, { shipment: { status_code: st, status_text: text, location: upd.location || null } });
   if (!SKIP_LOG.includes(st)) {
     await logOrderEvent(env, o.id, { kind: 'ship', code: st, title: text || 'Cập nhật vận chuyển', detail: upd.status_desc || null, location: upd.location || null, source: 'goship', at: upd.at || null });
   }

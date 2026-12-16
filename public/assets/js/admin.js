@@ -116,7 +116,7 @@
     ['Khách hàng'], ['customers', '👥', 'CRM khách hàng'], ['tasks', '📞', 'Chăm sóc (CSM)', 'tasks_due'], ['tickets', '💬', 'Hỗ trợ', 'open_tickets'],
     ['Cộng tác viên'], ['affiliates', '🤝', 'CTV & đại lý'], ['commissions', '💰', 'Hoa hồng'], ['withdrawals', '🏦', 'Rút tiền', 'withdrawals'],
     ['Nội dung & tăng trưởng'], ['lots', '🌱', 'Lô hàng & QR'], ['posts', '✍️', 'Bài viết'], ['seo', '🔎', 'SEO'], ['analytics', '📈', 'Analytics'],
-    ['Hệ thống'], ['settings', '⚙️', 'Cài đặt & tích hợp'],
+    ['Hệ thống'], ['settings', '⚙️', 'Cài đặt & tích hợp'], ['partner', '🔌', 'API, Webhook & MCP'],
   ];
   let COUNTS = {};
   function renderNav() {
@@ -923,6 +923,77 @@
       $('#nuB').onclick = (e) => act(e.target, async () => { await api('/users', { method: 'POST', body: { username: $('#nuU').value, password: $('#nuP').value, role: $('#nuR').value, name: $('#nuU').value } }); toast('Đã thêm'); loadUsers(); });
     };
     loadUsers().catch(fail);
+  };
+
+  // ================================================================ API đối tác, Webhook, MCP
+  VIEWS.partner = async (el) => {
+    if (ME.role !== 'admin') { el.innerHTML = '<div class="empty">Chỉ quản trị viên xem được mục này</div>'; return; }
+    const d = await api('/partner');
+    const origin = location.origin;
+    const secretBox = (label, value, note) => `<div class="warn" style="margin:0 0 12px"><b>${esc(label)}</b><br><code style="word-break:break-all;user-select:all">${esc(value)}</code><br><span class="small">${esc(note)}</span></div>`;
+    el.innerHTML = `
+      <div class="card"><h2>Kết nối cho bên thứ ba</h2>
+        <p class="muted small">Đối tác đọc tài liệu công khai tại <a href="/developers" target="_blank">/developers</a> (đặc tả máy đọc: <a href="/openapi.json" target="_blank">/openapi.json</a>). Mỗi đối tác dùng một khoá API riêng với đúng các quyền cần thiết.</p>
+        <div class="tbl-wrap"><table class="t"><tbody>
+          <tr><td>API đối tác</td><td><code>${esc(origin)}/api/v1</code></td></tr>
+          <tr><td>Máy chủ MCP (Claude, ChatGPT, agent)</td><td><code>${esc(origin)}/mcp</code></td></tr>
+          <tr><td>Xác thực</td><td><code>Authorization: Bearer &lt;khoá API&gt;</code></td></tr></tbody></table></div>
+      </div>
+      <div class="card" id="pKeys"><h2>Khoá API</h2><div id="keyNew"></div>
+        ${table([{ h: 'Tên', f: (k) => `<b>${esc(k.name)}</b><div class="muted small"><code>${esc(k.prefix)}</code></div>` },
+          { h: 'Quyền', f: (k) => k.scopes.map((x) => `<span class="badge b-gray" title="${esc(d.scopes[x] || '')}">${esc(x)}</span>`).join(' ') },
+          { h: 'Dùng lần cuối', f: (k) => dt(k.last_used_at) || '<span class="muted">chưa dùng</span>' }, { h: 'Tạo', f: (k) => `${dd(k.created_at)}<div class="muted small">${esc(k.created_by || '')}</div>` },
+          { h: '', f: (k) => `${k.active ? '<span class="badge b-green">Đang bật</span>' : '<span class="badge b-red">Đã thu hồi</span>'} <button class="btn ghost sm" data-ktoggle="${k.id}" data-on="${k.active ? 0 : 1}">${k.active ? 'Thu hồi' : 'Bật lại'}</button> <button class="btn ghost sm" data-kdel="${k.id}">Xoá</button>` }],
+        d.keys, { empty: 'Chưa có khoá API nào' })}
+        <h3 style="margin-top:16px">Tạo khoá mới</h3>
+        <div class="form"><div class="f s3"><label>Tên đối tác hoặc mục đích</label><input id="kName" placeholder="VD: Phần mềm kế toán, Dashboard BI" /></div></div>
+        <div style="margin:8px 0">${Object.entries(d.scopes).map(([k, v]) => `<label class="chk" style="display:block;margin:4px 0"><input type="checkbox" class="kScope" value="${esc(k)}" ${/:read$/.test(k) && k !== 'customers:read' ? 'checked' : ''} /> <code>${esc(k)}</code> ${esc(v)}</label>`).join('')}</div>
+        <p class="muted small">Quyền <code>customers:read</code> cho thấy tên, số điện thoại, địa chỉ của khách: chỉ cấp cho đối tác đã có thoả thuận bảo mật dữ liệu.</p>
+        <div class="actions"><button class="btn" id="kCreate">Tạo khoá</button></div>
+      </div>
+      <div class="card" id="pHooks"><h2>Webhook gửi ra</h2>
+        <p class="muted small">DaLa gửi POST JSON tới URL của đối tác khi có sự kiện, kèm chữ ký <code>X-DaLa-Signature</code> (HMAC-SHA256). Gửi lỗi sẽ thử lại 5 lần trong khoảng 15 giờ; lỗi liên tiếp 30 lần thì webhook tự tắt.</p>
+        <div id="hookNew"></div>
+        ${table([{ h: 'Tên', f: (h) => `<b>${esc(h.name)}</b><div class="muted small" style="word-break:break-all">${esc(h.url)}</div>` },
+          { h: 'Sự kiện', f: (h) => h.events.map((x) => `<span class="badge b-gray">${esc(x === '*' ? 'tất cả' : x)}</span>`).join(' ') },
+          { h: 'Lần gửi cuối', f: (h) => (h.last_at ? `${dt(h.last_at)}<div class="small muted">${esc(h.last_status === 'ok' ? 'Thành công' : h.last_status || '')}</div>` : '<span class="muted">chưa gửi</span>') },
+          { h: '', f: (h) => `${h.active ? '<span class="badge b-green">Đang bật</span>' : '<span class="badge b-red">Đang tắt</span>'} <button class="btn ghost sm" data-htest="${h.id}">Gửi thử</button> <button class="btn ghost sm" data-hlog="${h.id}">Nhật ký</button> <button class="btn ghost sm" data-htoggle="${h.id}" data-on="${h.active ? 0 : 1}">${h.active ? 'Tắt' : 'Bật'}</button> <button class="btn ghost sm" data-hdel="${h.id}">Xoá</button>` }],
+        d.webhooks, { empty: 'Chưa có webhook nào' })}
+        <h3 style="margin-top:16px">Thêm webhook</h3>
+        <div class="form"><div class="f s2"><label>Tên</label><input id="hName" placeholder="VD: Kế toán nhận đơn" /></div><div class="f s4"><label>URL nhận (https)</label><input id="hUrl" placeholder="https://doitac.example/webhooks/dala" /></div></div>
+        <div style="margin:8px 0"><label class="chk" style="display:block;margin:4px 0"><input type="checkbox" id="hAll" checked /> Tất cả sự kiện</label>
+          ${Object.entries(d.events).filter(([k]) => k !== 'webhook.test').map(([k, v]) => `<label class="chk" style="display:block;margin:4px 0"><input type="checkbox" class="hEv" value="${esc(k)}" /> <code>${esc(k)}</code> ${esc(v)}</label>`).join('')}</div>
+        <div class="actions"><button class="btn" id="hCreate">Thêm webhook</button></div>
+      </div>`;
+    $('#kCreate').addEventListener('click', (e) => act(e.target, async () => {
+      const r = await api('/partner/keys', { method: 'POST', body: { name: $('#kName').value, scopes: $$('.kScope:checked').map((x) => x.value) } });
+      await VIEWS.partner(el);
+      $('#keyNew').innerHTML = secretBox(`Khoá API cho "${r.name}"`, r.key, 'Sao chép ngay và gửi cho đối tác qua kênh an toàn. Khoá chỉ hiện một lần này, hệ thống không lưu bản gốc.');
+      $('#pKeys').scrollIntoView({ behavior: 'smooth' });
+    }));
+    $$('[data-ktoggle]').forEach((b) => b.addEventListener('click', () => act(b, async () => { await api('/partner/keys/' + b.dataset.ktoggle, { method: 'PUT', body: { active: b.dataset.on === '1' } }); route(); })));
+    $$('[data-kdel]').forEach((b) => b.addEventListener('click', () => act(b, async () => { if (!confirm('Xoá hẳn khoá này? Đối tác đang dùng sẽ bị từ chối ngay.')) return; await api('/partner/keys/' + b.dataset.kdel, { method: 'DELETE' }); route(); })));
+    $('#hCreate').addEventListener('click', (e) => act(e.target, async () => {
+      const events = $('#hAll').checked ? ['*'] : $$('.hEv:checked').map((x) => x.value);
+      const r = await api('/partner/webhooks', { method: 'POST', body: { name: $('#hName').value, url: $('#hUrl').value, events } });
+      await VIEWS.partner(el);
+      $('#hookNew').innerHTML = secretBox(`Khoá ký của webhook "${r.name}"`, r.secret, 'Gửi cho đối tác để họ kiểm tra chữ ký X-DaLa-Signature. Khoá chỉ hiện một lần này.');
+      $('#pHooks').scrollIntoView({ behavior: 'smooth' });
+    }));
+    $$('[data-htest]').forEach((b) => b.addEventListener('click', () => act(b, async () => { const r = await api('/partner/webhooks/' + b.dataset.htest + '/test', { method: 'POST' }); toast(r.ok ? `Gửi thử thành công (HTTP ${r.response_code})` : 'Gửi thử lỗi: ' + (r.error || ''), !r.ok); route(); })));
+    $$('[data-htoggle]').forEach((b) => b.addEventListener('click', () => act(b, async () => { await api('/partner/webhooks/' + b.dataset.htoggle, { method: 'PUT', body: { active: b.dataset.on === '1' } }); route(); })));
+    $$('[data-hdel]').forEach((b) => b.addEventListener('click', () => act(b, async () => { if (!confirm('Xoá webhook này cùng nhật ký gửi?')) return; await api('/partner/webhooks/' + b.dataset.hdel, { method: 'DELETE' }); route(); })));
+    $$('[data-hlog]').forEach((b) => b.addEventListener('click', () => act(b, async () => {
+      const ST = { ok: ['Thành công', 'b-green'], pending: ['Chờ gửi lại', 'b-sun'], failed: ['Thất bại', 'b-red'] };
+      const show = async () => {
+        const rows = await api('/partner/webhooks/' + b.dataset.hlog + '/deliveries');
+        const dr = openDrawer('Nhật ký gửi webhook', `<div class="card">${table([{ h: 'Lúc', f: (r) => dt(r.created_at) }, { h: 'Sự kiện', f: (r) => `<code>${esc(r.event)}</code>` },
+          { h: 'Kết quả', f: (r) => `${badge(ST, r.status)} <span class="muted small">${r.response_code ? 'HTTP ' + r.response_code : ''} ${esc(r.error || '')}</span>` }, { h: 'Số lần', num: 1, k: 'attempts' },
+          { h: '', f: (r) => (r.status === 'ok' ? '' : `<button class="btn ghost sm" data-retry="${r.id}">Gửi lại</button>`) }], rows, { empty: 'Chưa gửi sự kiện nào' })}</div>`);
+        $$('[data-retry]', dr).forEach((x) => x.addEventListener('click', () => act(x, async () => { const r = await api('/partner/deliveries/' + x.dataset.retry + '/retry', { method: 'POST' }); toast(r.sent ? 'Đã gửi lại thành công' : 'Gửi lại vẫn lỗi', !r.sent); await show(); })));
+      };
+      await show();
+    })));
   };
 
   // ---------- đăng nhập

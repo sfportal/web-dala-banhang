@@ -17,3 +17,14 @@ export function withCors(res, origin) {
   h.append('vary', 'Origin');
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
 }
+
+// API đối tác (/api/v1) và máy chủ MCP (/mcp) xác thực bằng khoá API ở header, không dùng cookie, nên mở cho mọi nguồn.
+export function openCors(res) {
+  const h = new Headers(res.headers);
+  h.set('access-control-allow-origin', '*');
+  h.set('access-control-allow-methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+  h.set('access-control-allow-headers', 'content-type, authorization, x-api-key, mcp-protocol-version, mcp-session-id');
+  h.set('access-control-expose-headers', 'retry-after, mcp-session-id');
+  h.set('access-control-max-age', '86400');
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+}

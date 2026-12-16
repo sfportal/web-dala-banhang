@@ -18,7 +18,10 @@ import { accountApi, linkedAffiliate } from './account.js';
 import { sendOtp, otpConfig } from '../lib/otp.js';
 import { adjustPoints } from '../lib/loyalty.js';
 import { refreshOrderShipment } from '../lib/shiptrack.js';
-import { CORS_PATHS, corsOrigin, withCors } from '../lib/cors.js';
+import { CORS_PATHS, corsOrigin, withCors, openCors } from '../lib/cors.js';
+import { v1Api } from './v1.js';
+import { SCOPES, createApiKey, listApiKeys, setApiKeyActive, deleteApiKey } from '../lib/partner.js';
+import { WEBHOOK_EVENTS, emit, emitOrder, listWebhooks, createWebhook, updateWebhook, deleteWebhook, listDeliveries, testWebhook, retryDelivery } from '../lib/webhooks.js';
 import { zaloApi } from './zalo.js';
 
 
@@ -53,6 +56,11 @@ const ROLE_RANK = { viewer: 1, ops: 2, admin: 3 };
 export async function handleApi(request, env, ctx) {
   const url = new URL(request.url);
   const p = url.pathname.replace(/\/+$/, '');
+  // API đối tác xác thực bằng khoá ở header (không dùng cookie) nên mở CORS cho mọi nguồn
+  if (p === '/api/v1' || p.startsWith('/api/v1/')) {
+    if (request.method === 'OPTIONS') return openCors(new Response(null, { status: 204 }));
+    return openCors(await routeApi(request, env, ctx, url, p));
+  }
   const origin = CORS_PATHS.test(p) ? corsOrigin(request.headers.get('origin')) : null;
   if (request.method === 'OPTIONS') return origin ? withCors(new Response(null, { status: 204 }), origin) : new Response(null, { status: 204 });
   const res = await routeApi(request, env, ctx, url, p);
@@ -62,13 +70,14 @@ export async function handleApi(request, env, ctx) {
 async function routeApi(request, env, ctx, url, p) {
   const m = request.method;
   try {
+    if (p === '/api/v1' || p.startsWith('/api/v1/')) return await v1Api(request, env, url, p.slice('/api/v1'.length) || '/', m);
     if (p.startsWith('/api/admin')) return await adminApi(request, env, url, p.slice('/api/admin'.length) || '/', m);
     if (p.startsWith('/api/account')) return await accountApi(request, env, url, p.slice('/api/account'.length) || '/', m);
     if (p === '/api/zalo/login' || p === '/api/zalo/location') return await zaloApi(request, env, p, m);
     if (p.startsWith('/api/aff')) return await affApi(request, env, url, p.slice('/api/aff'.length) || '/', m);
     return await publicApi(request, env, url, p, m, ctx);
   } catch (e) {
-    if (e instanceof HttpError) return json({ error: e.message, ...(e.extra || {}) }, e.status);
+    if (e instanceof HttpError) return json({ error: e.message, ...(e.extra || {}) }, e.status, e.status === 429 && e.extra?.retry_after ? { 'retry-after': String(e.extra.retry_after) } : {});
     console.error(e);
     return json({ error: 'Lỗi máy chủ, vui lòng thử lại' }, 500);
   }
@@ -167,6 +176,7 @@ async function publicApi(request, env, url, p, m, ctx) {
     await run(env, 'INSERT INTO tickets (customer_id, name, phone, email, topic, message, order_code, channel, priority) VALUES (?,?,?,?,?,?,?,?,?)',
       c?.id || null, String(b.name || '').slice(0, 80), phone, b.email || null, topic, String(b.message).slice(0, 2000), b.order_code || null, 'web',
       topic === 'khieu-nai' || topic === 'doi-tra' ? 'high' : 'normal');
+    await emit(env, 'ticket.created', { ticket: { topic, name: String(b.name || '').slice(0, 80), phone, email: b.email || null, message: String(b.message).slice(0, 2000), order_code: b.order_code || null, customer_id: c?.id || null } });
     return json({ ok: true });
   }
 
@@ -424,6 +434,7 @@ async function adminApi(request, env, url, p, m) {
       d.gcode || null, d.tracking_number || null, d.carrier || o.shipping_carrier, d.fee, d.status == null ? null : String(d.status), d.status_text || null, d.tracking_url, o.id);
     await logOrderEvent(env, o.id, { kind: 'ship', code: 'created', title: `Đã tạo vận đơn ${d.carrier || o.shipping_carrier || ''}`.trim(),
       detail: d.tracking_number ? 'Mã vận đơn ' + d.tracking_number : d.gcode ? 'Mã Goship ' + d.gcode : null, source: 'admin' });
+    await emitOrder(env, 'order.shipment_updated', o.id);
     let o2 = await first(env, 'SELECT * FROM orders WHERE id=?', o.id);
     if (['new', 'confirmed'].includes(o2.status)) o2 = await setOrderStatus(env, o2, 'shipping', user.username);
     return json({ ok: true, shipment: d, order: o2 });
@@ -751,6 +762,21 @@ async function adminApi(request, env, url, p, m) {
     return json({ parcel, options: await quoteShipping(env, parcel, b.to || {}, { cod: b.cod || 0, amount: b.amount || 0 }) });
   }
 
+  // ---- API đối tác: khoá API, webhook gửi ra
+  if (p === '/partner' && m === 'GET') {
+    need('admin');
+    return json({ scopes: SCOPES, events: WEBHOOK_EVENTS, keys: await listApiKeys(env), webhooks: await listWebhooks(env) });
+  }
+  if (p === '/partner/keys' && m === 'POST') { need('admin'); return json(await createApiKey(env, await readBody(request), user.username)); }
+  if ((mm = p.match(/^\/partner\/keys\/(\d+)$/)) && m === 'PUT') { need('admin'); await setApiKeyActive(env, Number(mm[1]), (await readBody(request)).active); return json({ ok: true }); }
+  if ((mm = p.match(/^\/partner\/keys\/(\d+)$/)) && m === 'DELETE') { need('admin'); await deleteApiKey(env, Number(mm[1])); return json({ ok: true }); }
+  if (p === '/partner/webhooks' && m === 'POST') { need('admin'); return json(await createWebhook(env, await readBody(request), user.username)); }
+  if ((mm = p.match(/^\/partner\/webhooks\/(\d+)$/)) && m === 'PUT') { need('admin'); return json(await updateWebhook(env, Number(mm[1]), await readBody(request))); }
+  if ((mm = p.match(/^\/partner\/webhooks\/(\d+)$/)) && m === 'DELETE') { need('admin'); await deleteWebhook(env, Number(mm[1])); return json({ ok: true }); }
+  if ((mm = p.match(/^\/partner\/webhooks\/(\d+)\/test$/)) && m === 'POST') { need('admin'); return json(await testWebhook(env, Number(mm[1]))); }
+  if ((mm = p.match(/^\/partner\/webhooks\/(\d+)\/deliveries$/)) && m === 'GET') { need('admin'); return json(await listDeliveries(env, Number(mm[1]))); }
+  if ((mm = p.match(/^\/partner\/deliveries\/(\d+)\/retry$/)) && m === 'POST') { need('admin'); return json(await retryDelivery(env, Number(mm[1]))); }
+
   // ---- người dùng quản trị
   if (p === '/users' && m === 'GET') { need('admin'); return json(await all(env, 'SELECT id, username, name, role, active, created_at FROM admins ORDER BY id')); }
   if (p === '/users' && m === 'POST') {
@@ -845,6 +871,7 @@ async function manualOrder(env, b, user) {
   }
   await env.DB.batch(st);
   let o = await first(env, 'SELECT * FROM orders WHERE id=?', orderId);
+  await emitOrder(env, 'order.created', orderId);
   if (o.status === 'completed') { o.status = 'confirmed'; await run(env, "UPDATE orders SET status='confirmed' WHERE id=?", orderId); o = await setOrderStatus(env, o, 'completed', user.username); }
   else if (aff) await ensureCommissions(env, o);
   await refreshCustomerStats(env, custId);

@@ -6,6 +6,7 @@ import { reservePoints, recordRedeem, onOrderStatus } from './loyalty.js';
 import { buildCommissions, commissionBase, tierFor } from './commission.js';
 import { createPaymentRequest, getPaymentRequest, thuchiConfig, manualQr } from './payment.js';
 import { estimateEta } from './eta.js';
+import { emit, emitOrder, emitCustomer, crossedLowStock, LOW_STOCK, flushWebhooks, pruneDeliveries } from './webhooks.js';
 
 export const STATUS_LABEL = { new: 'Mới', confirmed: 'Đã xác nhận', shipping: 'Đang giao', completed: 'Hoàn tất', cancelled: 'Đã huỷ', returned: 'Hoàn hàng' };
 export const PAY_LABEL = { unpaid: 'Chưa thanh toán', partial: 'Thanh toán thiếu', paid: 'Đã thanh toán', refunded: 'Đã hoàn tiền' };
@@ -49,6 +50,7 @@ export async function upsertCustomer(env, { phone, name, email, address, provinc
   }
   const r = await run(env, 'INSERT INTO customers (phone, name, email, address, province, source, affiliate_id, persona) VALUES (?,?,?,?,?,?,?,?)',
     p, name || null, email || null, address || null, province || null, source || 'web', bind ? affiliate_id || null : null, persona || null);
+  await emitCustomer(env, r.meta.last_row_id);
   return r.meta.last_row_id;
 }
 
@@ -68,17 +70,23 @@ async function applyInventory(env, order, sign) {
   const products = await loadProducts(env, { all: true });
   const bySku = new Map(products.map((p) => [p.sku, p]));
   const stmts = [];
+  const taken = new Map(); // sku → số lượng trừ kho, để báo webhook stock.low khi vừa tụt qua ngưỡng
+  const take = (sku, n) => taken.set(sku, (taken.get(sku) || 0) + n);
   for (const it of items) {
     const p = bySku.get(it.sku);
     if (p && p.kind === 'combo' && Array.isArray(p.combo_items) && p.combo_items.length) {
-      for (const ci of p.combo_items) stmts.push(stmt(env, 'UPDATE products SET stock=MAX(0, stock - ?) WHERE sku=?', sign * ci.qty * it.qty, ci.sku));
+      for (const ci of p.combo_items) { stmts.push(stmt(env, 'UPDATE products SET stock=MAX(0, stock - ?) WHERE sku=?', sign * ci.qty * it.qty, ci.sku)); take(ci.sku, ci.qty * it.qty); }
     } else if (p) {
-      stmts.push(stmt(env, 'UPDATE products SET stock=MAX(0, stock - ?) WHERE sku=?', sign * it.qty, it.sku));
+      stmts.push(stmt(env, 'UPDATE products SET stock=MAX(0, stock - ?) WHERE sku=?', sign * it.qty, it.sku)); take(it.sku, it.qty);
     }
     if (it.flash_item_id) stmts.push(stmt(env, 'UPDATE flash_sale_items SET sold=MAX(0, sold + ?) WHERE id=?', sign * it.qty, it.flash_item_id));
   }
   if (order.voucher_code) stmts.push(stmt(env, 'UPDATE vouchers SET used=MAX(0, used + ?) WHERE code=?', sign, order.voucher_code));
   if (stmts.length) await env.DB.batch(stmts);
+  if (sign > 0) for (const [sku, n] of taken) {
+    const p = bySku.get(sku);
+    if (p && crossedLowStock(p.stock, Math.max(0, p.stock - n))) await emit(env, 'stock.low', { product: { sku, name: p.name, subtitle: p.subtitle, stock: Math.max(0, p.stock - n) }, threshold: LOW_STOCK });
+  }
 }
 
 /** Đặt hàng từ website */
@@ -149,6 +157,7 @@ export async function checkout(env, b, meta = {}) {
   order = await first(env, 'SELECT * FROM orders WHERE id=?', orderId);
   await run(env, 'INSERT INTO events (sid, type, path, value, source, medium, campaign, ref) VALUES (?,?,?,?,?,?,?,?)',
     meta.sid || null, 'purchase', '/thanh-toan', order.total, meta.utm_source || null, meta.utm_medium || null, meta.utm_campaign || null, aff?.code || null);
+  await emitOrder(env, 'order.created', orderId);
   return { order, quote: q };
 }
 
@@ -182,6 +191,8 @@ export async function markPaid(env, order, amount, by = 'admin') {
   await logOrderEvent(env, o.id, { kind: 'payment', code: 'paid', title: 'Đã nhận thanh toán', detail: Math.round(o.paid_amount || 0).toLocaleString('vi-VN') + 'đ', source: by === 'sepay' ? 'sepay' : 'admin' });
   if (order.status === 'new' && o.status === 'confirmed') await logOrderEvent(env, o.id, { kind: 'status', code: 'confirmed', title: STATUS_TITLE.confirmed, source: 'system' });
   await ensureCommissions(env, o);
+  await emitOrder(env, 'order.paid', o.id, { paid_by: by === 'sepay' ? 'sepay' : 'manual' });
+  if (order.status !== o.status) await emitOrder(env, 'order.status_changed', o.id, { previous_status: order.status });
   return o;
 }
 
@@ -263,7 +274,10 @@ export async function setOrderStatus(env, order, status, by = 'admin') {
   await onOrderStatus(env, await first(env, 'SELECT * FROM orders WHERE id=?', order.id), order.status, status);
   if (order.affiliate_id) await recomputeTier(env, order.affiliate_id);
   await refreshCustomerStats(env, order.customer_id);
-  return first(env, 'SELECT * FROM orders WHERE id=?', order.id);
+  const done = await first(env, 'SELECT * FROM orders WHERE id=?', order.id);
+  if (order.payment_status !== 'paid' && done.payment_status === 'paid') await emitOrder(env, 'order.paid', order.id, { paid_by: done.payment_method });
+  await emitOrder(env, 'order.status_changed', order.id, { previous_status: order.status });
+  return done;
 }
 
 // Chăm sóc sau bán: hỏi thăm sau 3 ngày, nhắc mua lại theo chu kỳ dùng hết sản phẩm
@@ -300,6 +314,8 @@ export async function cronTick(env) {
   out.released = r.meta.changes || 0;
   // 4. đồng bộ trạng thái vận đơn qua web Thu-Chi (không có webhook về website)
   try { const { syncShipments } = await import('./shiptrack.js'); out.shipments = await syncShipments(env); } catch (e) { console.error('syncShipments', e.message); }
+  // 4b. gửi lại webhook đến hạn, dọn nhật ký gửi cũ hơn 30 ngày
+  try { out.webhooks = await flushWebhooks(env); await pruneDeliveries(env); } catch (e) { console.error('webhooks', e.message); }
   // 5. dọn phiên hết hạn, giữ sự kiện analytics 400 ngày
   await run(env, "DELETE FROM sessions WHERE expires_at < datetime('now')");
   await run(env, "DELETE FROM events WHERE ts < datetime('now','-400 days')");

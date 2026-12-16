@@ -203,6 +203,7 @@ Analytics riêng của website (không phụ thuộc Google): lượt xem trang,
 3. Chuyển hoa hồng hết thời gian giữ sang khả dụng (chỉ với đơn đã hoàn tất).
 4. Đồng bộ trạng thái vận đơn từ Thu-Chi/Goship (lấy các vận đơn thay đổi kể từ lần trước).
 5. Dọn phiên đăng nhập hết hạn, xoá dữ liệu analytics cũ hơn 400 ngày.
+6. Gửi lại các webhook đến hạn, xoá nhật ký gửi webhook cũ hơn 30 ngày.
 
 Ngoài ra: khi đơn hoàn tất thì cộng điểm, tạo việc chăm sóc và xét lại hạng CTV.
 
@@ -247,6 +248,8 @@ API key cần các quyền: tạo yêu cầu thu, Goship, xác minh SĐT. Bảng
 | `otp_codes` | Nhật ký OTP (mã được băm). |
 | `settings` | Cài đặt dạng JSON theo nhóm. |
 | `admins`, `sessions` | Người dùng quản trị và phiên đăng nhập. |
+| `api_keys` | Khoá API đối tác (bản băm) và quyền. |
+| `webhooks`, `webhook_deliveries` | Webhook gửi ra và nhật ký từng lần gửi. |
 
 ## 11. API công khai cho hệ thống bên ngoài
 
@@ -262,6 +265,21 @@ Các API dưới đây không cần đăng nhập, trả JSON. Địa chỉ gố
 | `GET /api/version` | Phiên bản website đang chạy. |
 
 Các API quản trị (`/api/admin/*`), tài khoản khách (`/api/account/*`) và CTV đều cần đăng nhập, không dành cho hệ thống bên ngoài.
+
+### API đối tác, webhook và MCP
+
+Hệ thống bên thứ ba cần đọc hoạt động kinh doanh hoặc xử lý nghiệp vụ dùng ba kênh sau. Hướng dẫn đầy đủ nằm ở trang công khai `/developers`, đặc tả máy đọc ở `/openapi.json`.
+
+| Kênh | Địa chỉ | Việc làm |
+|---|---|---|
+| API đối tác v1 | `/api/v1/*` | Báo cáo kinh doanh, đơn hàng (xem, đồng bộ, cập nhật trạng thái, thanh toán, mã vận đơn), khách hàng, sản phẩm và tồn kho, cộng tác viên. |
+| Webhook gửi ra | URL của đối tác | Báo ngay khi có đơn mới, đơn đã thanh toán, đổi trạng thái, cập nhật vận đơn, khách mới, tồn kho thấp, phiếu hỗ trợ mới. Có chữ ký HMAC-SHA256 và gửi lại khi lỗi. |
+| Máy chủ MCP | `/mcp` | Cho AI agent. Không có khoá: xem sản phẩm, báo giá, truy xuất lô. Có khoá: thêm công cụ nghiệp vụ theo quyền. |
+
+- Khoá API và webhook quản lý ở **Admin → API, Webhook & MCP** (chỉ vai trò Quản trị). Khoá có dạng `dala_...`, chỉ hiện một lần lúc tạo, cơ sở dữ liệu chỉ lưu bản băm SHA-256.
+- Mỗi khoá có danh sách quyền: `orders:read`, `orders:write`, `customers:read`, `products:read`, `products:write`, `reports:read`, `affiliates:read`. Khoá không có `customers:read` chỉ thấy số điện thoại đã che, không thấy tên và địa chỉ khách trong đơn.
+- Cập nhật đơn qua API chạy cùng quy trình với quản trị đổi tay: hoàn kho khi huỷ, cộng điểm và tính hoa hồng khi hoàn tất.
+- Webhook lỗi được gửi lại sau 1, 5, 30 phút, 2 giờ, 12 giờ; lỗi liên tiếp 30 lần thì tự tắt. Nhật ký gửi giữ 30 ngày.
 
 ## 12. Hướng dẫn cho chatbot trả lời khách
 

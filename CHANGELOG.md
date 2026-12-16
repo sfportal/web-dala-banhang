@@ -3,6 +3,13 @@
 Mỗi lần gộp vào `main`, website tự deploy. Khi tăng `version` trong `package.json` và thêm mục tương ứng ở đây, lần deploy đó tự tạo bản phát hành `v<phiên bản>` trên GitHub.
 Quy ước: tính năng mới tăng số giữa (1.4.0 → 1.5.0), sửa lỗi tăng số cuối (1.5.0 → 1.5.1).
 
+## 1.11.0 – 16/12/2026
+- API đối tác tại /api/v1 cho hệ thống bên thứ ba: báo cáo kinh doanh theo khoảng ngày, đơn hàng (lọc, đồng bộ theo thời điểm thay đổi, cập nhật trạng thái, thanh toán, mã vận đơn), khách hàng, sản phẩm và tồn kho, cộng tác viên.
+- Khoá API theo quyền, tạo và thu hồi trong Admin → API, Webhook & MCP. Khoá chỉ hiện một lần, hệ thống chỉ lưu bản băm. Khoá không có quyền xem khách hàng thì đơn hàng bị che số điện thoại, tên và địa chỉ. Giới hạn 120 lần gọi mỗi phút cho một khoá.
+- Webhook gửi ra khi có đơn mới, đơn đã thanh toán, đổi trạng thái, cập nhật vận đơn, khách mới, tồn kho xuống thấp, phiếu hỗ trợ mới. Mỗi lần gửi có chữ ký HMAC-SHA256, lỗi thì gửi lại 5 lần trong khoảng 15 giờ, có nhật ký gửi và nút gửi thử, gửi lại trong Admin.
+- Máy chủ MCP tại /mcp cho Claude, ChatGPT và AI agent: xem sản phẩm, báo giá, truy xuất lô không cần khoá; báo cáo kinh doanh, đơn hàng, khách hàng, tồn kho theo quyền của khoá API.
+- Tài liệu công khai cho nhà phát triển tại /developers (bản Markdown /developers.md), đặc tả OpenAPI tại /openapi.json và /llms.txt cho công cụ AI.
+
 ## 1.10.1 – 27/11/2026
 - Bản test của Zalo Mini App (build với `VITE_TEST_PHONE=1`) đăng nhập bằng số điện thoại mẫu 0999999999 khi chưa lấy được số Zalo thật, để thử tài khoản, cộng tác viên và điền sẵn thông tin.
 
