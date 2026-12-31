@@ -2,6 +2,8 @@
 import { env } from 'cloudflare:workers';
 import Store from '../../layouts/Store.astro';
 import { getLot } from '../../server/api.js';
+import { TRACE_ENABLED } from '../../lib/policy.js';
+if (!TRACE_ENABLED) return Astro.redirect('/san-pham', 302);
 const code = String(Astro.params.code || '').toUpperCase();
 const lot = await getLot(env, code, true);
 const d = (s) => (s ? new Date(s).toLocaleDateString('vi-VN') : '—');

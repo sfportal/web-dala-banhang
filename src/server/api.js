@@ -1,4 +1,5 @@
 // Bộ định tuyến /api/* cho website, cổng cộng tác viên và trang quản trị
+import { TRACE_ENABLED } from '../lib/policy.js';
 import { all, first, run, stmt, getSettings, getSetting, setSetting, getSecret, SECRET_KEYS } from '../lib/db.js';
 import { HttpError, json, readBody, normPhone, validPhone, hashPassword, verifyPassword, randomToken, randomCode, getCookie, nowSql,
   slugify, toCsv, parseCsv, hmacSha256, parseJson } from '../lib/util.js';
@@ -136,7 +137,7 @@ async function publicApi(request, env, url, p, m, ctx) {
   }
 
   if ((mm = p.match(/^\/api\/lot\/([A-Za-z0-9-]+)$/)) && m === 'GET') {
-    const lot = await getLot(env, mm[1], true);
+    const lot = TRACE_ENABLED ? await getLot(env, mm[1], true) : null;
     if (!lot) throw new HttpError(404, 'Không tìm thấy mã lô');
     return json(lot);
   }

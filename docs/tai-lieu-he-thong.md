@@ -28,7 +28,7 @@ Tài liệu này mô tả đầy đủ tính năng của website DaLa và trang 
 | `/don-hang/{mã}?t={chữ ký}` | Trang theo dõi đơn hàng. Link có chữ ký nên chỉ người có link mới xem được. |
 | `/tai-khoan` | Tài khoản khách hàng (mục 4). |
 | `/ctv` | Trang cộng tác viên: giới thiệu, đăng ký, bảng điều khiển CTV (mục 5). |
-| `/truy-xuat` và `/lo/{mã lô}` | Tra cứu lô hàng theo mã lô (chỉ dùng khi DaLa tạo lô trong quản trị; bao bì hiện tại chưa in QR lô). |
+| `/truy-xuat` và `/lo/{mã lô}` | Tra cứu lô hàng. **Đang tạm ẩn** (chuyển về `/san-pham`) vì sản phẩm chưa có truy xuất nguồn gốc trên bao bì; mở lại bằng `TRACE_ENABLED` trong `src/lib/policy.js`. |
 | `/cau-chuyen` | Câu chuyện thương hiệu. |
 | `/blog`, `/blog/{slug}` | Bài viết. |
 | `/chinh-sach` | Chính sách giao hàng, đổi trả, bán lẻ và bán sỉ, thanh toán, cộng tác viên, bảo mật. Nội dung CTV tự cập nhật theo cài đặt. |
@@ -169,7 +169,7 @@ Mã, loại (phần trăm, cố định, miễn phí giao hàng), giá trị, đ
 - Hồ sơ khách: đơn hàng, tổng chi, sản phẩm hay mua, ghi chú, việc chăm sóc, phiếu hỗ trợ, điểm tích luỹ và lịch sử điểm, điều chỉnh điểm.
 
 ### 6.7 CSM: chăm sóc khách hàng
-- **Việc chăm sóc** tự tạo khi đơn hoàn tất: hỏi thăm trải nghiệm sau 3 ngày (xin đánh giá, hướng dẫn quét QR) và nhắc mua lại theo chu kỳ dùng hết sản phẩm (khoảng 14–35 ngày tuỳ sản phẩm). Có thể tạo việc tay, giao người, đánh dấu xong.
+- **Việc chăm sóc** tự tạo khi đơn hoàn tất: hỏi thăm trải nghiệm sau 3 ngày (xin đánh giá) và nhắc mua lại theo chu kỳ dùng hết sản phẩm (khoảng 14–35 ngày tuỳ sản phẩm). Có thể tạo việc tay, giao người, đánh dấu xong.
 - **Phiếu hỗ trợ**: từ form liên hệ hoặc tạo tay; chủ đề (tư vấn, khiếu nại, đổi trả, B2B, CTV, khác), mức ưu tiên, trạng thái, phản hồi.
 
 ### 6.8 Cộng tác viên, hoa hồng, rút tiền
@@ -177,7 +177,7 @@ Mã, loại (phần trăm, cố định, miễn phí giao hàng), giá trị, đ
 - Hoa hồng: lọc theo trạng thái, CTV, tầng.
 - Rút tiền: duyệt, từ chối, đánh dấu đã chi; có mã VietQR theo tài khoản CTV để chuyển khoản nhanh.
 
-### 6.9 Lô hàng và QR
+### 6.9 Lô hàng và QR (tạm ẩn với khách)
 Tạo lô (mã lô, sản phẩm, vườn, ngày thu hoạch, ngày chế biến, kiểm nghiệm, ảnh), in mã QR dẫn tới `/lo/{mã}`, xem số lượt quét.
 
 ### 6.10 Bài viết và SEO
@@ -263,7 +263,7 @@ Các API dưới đây không cần đăng nhập, trả JSON. Địa chỉ gố
 | `GET /api/catalog` | Danh mục đang bán: sản phẩm (giá, giá gạch, tồn kho, ảnh, mô tả, lợi ích, cách dùng, link sàn), combo, Flash Sale đang chạy. Nguồn chuẩn cho giá và tồn kho. |
 | `POST /api/cart/quote` | Báo giá giỏ hàng: gửi `items` (`sku`, `qty`), tuỳ chọn `voucher`, `ref`, `phone`, địa chỉ `to`; trả tạm tính, các khoản giảm, phí giao hàng và lựa chọn hãng kèm ngày dự kiến. |
 | `GET /api/orders/{mã đơn}?t={chữ ký}` | Trạng thái một đơn. Chỉ dùng được với link đơn hợp lệ mà khách nhận khi đặt hàng. |
-| `GET /api/lot/{mã lô}` | Thông tin truy xuất của lô hàng. |
+| `GET /api/lot/{mã lô}` | Thông tin truy xuất của lô hàng (đang tạm tắt, luôn trả 404). |
 | `GET /api/geo/cities`, `/api/geo/districts?city=`, `/api/geo/wards?district=` | Danh mục địa giới hành chính dùng khi nhập địa chỉ. |
 | `POST /api/quote` | Gửi yêu cầu báo giá sỉ: `name`, `phone`, `items` (`product`, `qty`), tuỳ chọn `company`, `buyer_type` (`dai_ly`, `quan`, `doanh_nghiep`, `van_phong`, `khac`), `need_date`, `deliver_to`, `pay` (`now`, `later`), `invoice`, `note`, `email`. Không trả giá; DaLa gọi lại báo giá. |
 | `GET /api/version` | Phiên bản website đang chạy. |

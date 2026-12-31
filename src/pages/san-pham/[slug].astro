@@ -5,6 +5,7 @@ import ProductCard from '../../components/ProductCard.astro';
 import { loadCatalog } from '../../lib/catalog.js';
 import { getSettings, first } from '../../lib/db.js';
 import { LINE_LABEL } from '../../lib/content.js';
+import { TRACE_ENABLED } from '../../lib/policy.js';
 
 const { slug } = Astro.params;
 const [cat, s] = await Promise.all([loadCatalog(env), getSettings(env)]);
@@ -14,7 +15,7 @@ if (!p) return Astro.redirect(MOVED[slug] ? `/san-pham/${MOVED[slug]}` : '/san-p
 const site = (env.SITE_URL || Astro.url.origin).replace(/\/$/, '');
 const vnd = (n) => Number(n || 0).toLocaleString('vi-VN') + 'đ';
 const full = false;
-const lot = await first(env, 'SELECT code FROM lots WHERE product_id=? ORDER BY id DESC LIMIT 1', p.id);
+const lot = !TRACE_ENABLED ? null : await first(env, 'SELECT code FROM lots WHERE product_id=? ORDER BY id DESC LIMIT 1', p.id);
 const inCombos = cat.products.filter((x) => x.components?.some((c) => c.sku === p.sku));
 const related = cat.products.filter((x) => x.id !== p.id && (x.line === p.line || x.personas?.some((y) => p.personas?.includes(y)))).slice(0, 4);
 const free = s.shipping?.free_threshold || 0;
