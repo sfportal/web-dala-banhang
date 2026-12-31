@@ -20,7 +20,7 @@ const org = { '@context': 'https://schema.org', '@type': 'Organization', name: s
   slogan: shop.slogan, address: { '@type': 'PostalAddress', addressLocality: shop.address, addressCountry: 'VN' }, ...(shop.hotline ? { telephone: shop.hotline } : {}) };
 const jsonld = [org, ...(p.jsonld || [])];
 const free = s.shipping?.free_threshold || 0;
-const nav = [['/san-pham', 'Sản phẩm', 'products'], ['/san-pham?loai=combo', 'Combo & quà', 'combo'], ['/flash-sale', 'Flash Sale', 'flash'], ['/cau-chuyen', 'Câu chuyện', 'story'], ['/truy-xuat', 'Quét QR', 'qr'], ['/ctv', 'Cộng tác viên', 'ctv']];
+const nav = [['/san-pham', 'Sản phẩm', 'products'], ['/san-pham?loai=qua', 'Quà Tết', 'combo'], ['/flash-sale', 'Flash Sale', 'flash'], ['/cau-chuyen', 'Câu chuyện', 'story'], ['/ban-si', 'Bán sỉ · Đại lý', 'wholesale'], ['/ctv', 'Cộng tác viên', 'ctv']];
 const boot = { free_threshold: free, flash_ends: flash.sale?.ends_at || null, cookie_days: s.affiliate?.cookie_days || 30, ga4: seo.ga4 || null };
 ---
 <!doctype html>
@@ -62,12 +62,13 @@ const boot = { free_threshold: free, flash_ends: flash.sale?.ends_at || null, co
     <div class="track">
       {[0, 1].map(() => (
         <Fragment>
-          <span>☀ Nắng cao nguyên, quét QR thấy vườn</span>
+          <span>☕ Cà phê Robusta Tây Nguyên, rang xay nguyên chất</span>
           {free > 0 && <span>🚚 Miễn phí giao hàng đơn từ {free.toLocaleString('vi-VN')}đ</span>}
           <span>💳 Chuyển khoản QR hoặc trả tiền khi nhận hàng (COD)</span>
           {flash.sale && <span>⚡ Flash Sale đang diễn ra, số suất có hạn</span>}
-          <span>🌱 100% trái cây · Không đường thêm · Không chất bảo quản</span>
-          <span>🤝 Làm cộng tác viên, hoa hồng đến 25%</span>
+          <span>🧧 Set quà Tết Như Ý 2027 · hộp mây tre 5 đặc sản Đắk Lắk</span>
+          <span>🏪 Đại lý, doanh nghiệp: gửi yêu cầu nhận báo giá sỉ</span>
+          <span>🤝 Làm cộng tác viên, hoa hồng 10% mỗi đơn</span>
         </Fragment>
       ))}
     </div>
@@ -96,28 +97,30 @@ const boot = { free_threshold: free, flash_ends: flash.sale?.ends_at || null, co
       <div class="cols">
         <div>
           <a href="/" class="logo"><img src="/assets/img/logo-light.webp" alt="DaLa" width="104" height="46" /></a>
-          <p>{shop.legal_name}. Trái cây Tây Nguyên chế biến lành mạnh: sấy thăng hoa, sấy dẻo không đường, cốt nguyên chất, bột chức năng.</p>
+          <p>{shop.legal_name}. Cà phê Robusta rang xay nguyên chất và quà Tết đặc sản Đắk Lắk.</p>
           <p style="font-family:var(--serif);font-style:italic;color:#f2c25a">“{shop.slogan}”</p>
         </div>
         <div>
           <h4>Mua sắm</h4>
-          <a href="/san-pham">Tất cả sản phẩm</a><a href="/san-pham?loai=combo">Combo & hộp quà</a><a href="/flash-sale">Flash Sale</a><a href="/truy-xuat">Tra cứu mã lô QR</a>
+          <a href="/san-pham">Tất cả sản phẩm</a><a href="/san-pham?loai=caphe">Cà phê Robusta</a><a href="/san-pham?loai=qua">Quà Tết Như Ý</a><a href="/ban-si">Bán sỉ, đại lý, quà doanh nghiệp</a><a href="/flash-sale">Flash Sale</a>
         </div>
         <div>
           <h4>Về DaLa</h4>
-          <a href="/cau-chuyen">Câu chuyện từ vườn</a><a href="/blog">Góc dinh dưỡng</a><a href="/tai-khoan">Tài khoản, đơn đã mua</a><a href="/ctv">Cộng tác viên, đại lý</a><a href="/lien-he">Liên hệ, quà doanh nghiệp</a>
+          <a href="/cau-chuyen">Câu chuyện DaLa</a><a href="/blog">Tin tức</a><a href="/tai-khoan">Tài khoản, đơn đã mua</a><a href="/ctv">Cộng tác viên, đại lý</a><a href="/lien-he">Liên hệ, quà doanh nghiệp</a>
         </div>
         <div>
           <h4>Hỗ trợ</h4>
           <a href="/chinh-sach#giao-hang">Giao hàng</a><a href="/chinh-sach#doi-tra">Đổi trả</a><a href="/chinh-sach#thanh-toan">Thanh toán</a><a href="/chinh-sach#bao-mat">Bảo mật</a><a href="/dieu-khoan-zalo">Điều khoản Zalo Mini App</a>
-          {shop.hotline && <a href={`tel:${shop.hotline}`}>Hotline {shop.hotline}</a>}
+          {shop.hotline && <a href={`tel:${shop.hotline.replace(/\s/g, '')}`}>Hotline {shop.hotline}</a>}
+          {shop.email && <a href={`mailto:${shop.email}`}>{shop.email}</a>}
+          {shop.facebook && <a href={shop.facebook} rel="noopener" target="_blank">Fanpage</a>}
           {shop.tiktok_shop && <a href={shop.tiktok_shop} rel="noopener" target="_blank">TikTok Shop</a>}
           {shop.shopee_shop && <a href={shop.shopee_shop} rel="noopener" target="_blank">Shopee</a>}
         </div>
       </div>
       <div class="bottom">
         <span>© 2027 {shop.legal_name}. {shop.address}</span>
-        <span>Sản phẩm là thực phẩm, không phải thuốc, không thay thế thuốc chữa bệnh.</span>
+        <span>Giá bán lẻ niêm yết trên website; giá sỉ báo riêng theo số lượng.</span>
       </div>
     </div>
   </footer>

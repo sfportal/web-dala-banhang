@@ -12,7 +12,7 @@ const p = cat.products.find((x) => x.slug === slug);
 if (!p) return Astro.redirect('/san-pham', 302);
 const site = (env.SITE_URL || Astro.url.origin).replace(/\/$/, '');
 const vnd = (n) => Number(n || 0).toLocaleString('vi-VN') + 'đ';
-const full = p.line === 'qua';
+const full = false;
 const lot = await first(env, 'SELECT code FROM lots WHERE product_id=? ORDER BY id DESC LIMIT 1', p.id);
 const inCombos = cat.products.filter((x) => x.components?.some((c) => c.sku === p.sku));
 const related = cat.products.filter((x) => x.id !== p.id && (x.line === p.line || x.personas?.some((y) => p.personas?.includes(y)))).slice(0, 4);
@@ -28,7 +28,11 @@ const ld = {
 const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
   { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: site + '/' }, { '@type': 'ListItem', position: 2, name: 'Sản phẩm', item: site + '/san-pham' },
   { '@type': 'ListItem', position: 3, name: p.name, item: `${site}/san-pham/${p.slug}` }] };
-const maxQty = Math.max(1, Math.min(p.stock, 20));
+const cap = p.max_retail_qty || 0;
+const maxQty = Math.max(1, Math.min(p.stock, cap || 50));
+const unit = p.unit || 'sản phẩm';
+const capText = !cap ? '' : p.line === 'caphe' ? 'Mua lẻ đến 10 kg cà phê mỗi đơn.' : `Mua lẻ tối đa ${cap} ${unit} mỗi đơn.`;
+const wsText = p.line === 'caphe' ? 'Từ 11 kg: văn phòng, quán, đại lý' : p.line === 'qua' ? 'Từ 21 hộp: quà doanh nghiệp, đại lý' : 'Mua số lượng lớn';
 ---
 <Store title={p.seo_title || `${p.name} ${p.subtitle} | DaLa`} description={p.seo_desc || p.short_desc} image={p.image_bg || p.image} path={`/san-pham/${p.slug}`} jsonld={[ld, crumbs]} active="products">
   <div class="container" data-product-id={p.id}>
@@ -39,7 +43,7 @@ const maxQty = Math.max(1, Math.min(p.stock, 20));
         {imgs.length > 1 && <div class="thumbs">{imgs.map((src, i) => <button class:list={[{ on: i === 0 }]} data-src={src} aria-label={`Ảnh ${i + 1}`}><img src={src} alt="" /></button>)}</div>}
       </div>
       <div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">{(p.badges || []).map((b) => <span class:list={['badge', p.line === 'chanhleo' ? 'purple' : 'green']}>{b}</span>)}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">{(p.badges || []).map((b) => <span class:list={['badge', p.line === 'qua' ? 'red' : 'green']}>{b}</span>)}</div>
         <h1>{p.name}</h1>
         <div class="sub">{p.subtitle}</div>
         <p>{p.short_desc}</p>
@@ -54,8 +58,6 @@ const maxQty = Math.max(1, Math.min(p.stock, 20));
           {p.ref_price && <s class="muted" style="font-size:1.1rem">{vnd(p.ref_price)}</s>}
           {p.save_pct > 0 && <span class="badge red">−{p.save_pct}%</span>}
         </div>
-        {p.kind === 'addon' && <div class="note-box">Khoai lang sấy dẻo là món <b>bán kèm</b>: thêm vào cùng bất kỳ sản phẩm nào khác, hoặc chọn <a href="/san-pham/combo-khoe-moi-ngay">Combo khỏe mỗi ngày</a>.</div>}
-        {p.kind === 'b2b' && <div class="note-box">Chủ quán trà, cà phê: giá sỉ {vnd(p.wholesale_price || 115000)}/chai từ 1 thùng. <a href="/lien-he?chu-de=b2b">Gửi yêu cầu báo giá</a> hoặc đăng ký làm đại lý.</div>}
         <div class="actions" data-buy-anchor>
           {p.stock > 0 ? (
             <Fragment>
@@ -65,10 +67,11 @@ const maxQty = Math.max(1, Math.min(p.stock, 20));
             </Fragment>
           ) : <button class="btn" disabled>Tạm hết hàng</button>}
         </div>
+        {capText && <div class="note-box ws-note">{capText} <b>{wsText}</b>: <a href={`/ban-si?sp=${p.sku}`}>gửi yêu cầu nhận báo giá sỉ</a>, giá giảm theo bậc số lượng.</div>}
         <div class="perks">
           <div><b>🚚</b>{free ? `Freeship từ ${(free / 1000).toLocaleString('vi-VN')}k` : 'Giao toàn quốc'}</div>
           <div><b>💳</b>QR tự xác nhận hoặc COD</div>
-          <div><b>📱</b>QR xem vườn trồng</div>
+          <div><b>🏪</b><a href={`/ban-si?sp=${p.sku}`}>Báo giá sỉ</a></div>
         </div>
         {(p.tiktok_url || p.shopee_url) && <div class="channels">Cũng có trên: {p.tiktok_url && <a href={p.tiktok_url} target="_blank" rel="noopener" data-channel="tiktok">TikTok Shop</a>}{p.shopee_url && <a href={p.shopee_url} target="_blank" rel="noopener" data-channel="shopee">Shopee</a>}</div>}
 
@@ -76,7 +79,7 @@ const maxQty = Math.max(1, Math.min(p.stock, 20));
           <button class="on" data-tab="story">Câu chuyện</button>
           {p.components && <button data-tab="combo">Trong combo có gì</button>}
           <button data-tab="use">Cách dùng</button>
-          <button data-tab="ing">Thành phần & truy xuất</button>
+          <button data-tab="ing">Thành phần, quy cách</button>
           <button data-tab="ship">Giao hàng</button>
         </div>
         <div class="tab-pane on" data-pane="story">
@@ -93,20 +96,20 @@ const maxQty = Math.max(1, Math.min(p.stock, 20));
         <div class="tab-pane" data-pane="ing">
           <p><b>Thành phần:</b> {p.ingredients}</p>
           <p><b>Quy cách:</b> {p.weight}</p>
-          <p>Mỗi gói có mã QR lô hàng ở mặt trước. {lot && <Fragment>Xem thử lô gần nhất: <a href={`/lo/${lot.code}`}>{lot.code}</a>.</Fragment>}</p>
-          <p class="muted" style="font-size:.88rem">Sản phẩm là thực phẩm, không phải thuốc và không có tác dụng thay thế thuốc chữa bệnh.</p>
+          {lot && <p>Mã lô gần nhất: <a href={`/lo/${lot.code}`}>{lot.code}</a>.</p>}
         </div>
         <div class="tab-pane" data-pane="ship">
           <p>Phí giao hàng tính tự động theo địa chỉ, khối lượng (~{(p.weight_g / 1000).toLocaleString('vi-VN')}kg) và kích thước kiện ({p.length_cm}×{p.width_cm}×{p.height_cm}cm) qua các hãng vận chuyển trên Goship.{p.fragile ? ' Sản phẩm thuộc nhóm hàng dễ vỡ: DaLa đóng gói chống sốc và ghi chú cho hãng vận chuyển.' : ''}</p>
           {free > 0 && <p>Miễn phí giao hàng cho đơn từ {vnd(free)}.</p>}
           <p>Thanh toán: chuyển khoản VietQR (tự xác nhận) hoặc trả tiền khi nhận hàng. Đổi trả trong 7 ngày nếu sản phẩm lỗi do vận chuyển hoặc sản xuất.</p>
+          <p>Đơn sỉ, giao nhiều địa chỉ: phí vận chuyển báo theo từng đơn khi DaLa gửi báo giá.</p>
         </div>
       </div>
     </div>
 
     {inCombos.length > 0 && (
       <section style="margin:30px 0">
-        <h2 style="font-size:1.6rem">Mua trong combo, lợi hơn</h2>
+        <h2 style="font-size:1.6rem">Mua theo ký, lợi hơn</h2>
         <div class="grid">{inCombos.map((x, i) => <ProductCard p={x} delay={i * 0.05} />)}</div>
       </section>
     )}

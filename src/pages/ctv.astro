@@ -9,21 +9,25 @@ const selfText = { none: 'Đơn đặt bằng số điện thoại của chính 
   || 'Đơn đặt bằng số điện thoại của chính cộng tác viên được tính hoa hồng trực tiếp và doanh số xét hạng, nhưng không áp dụng thêm giảm giá mã cộng tác viên.';
 const tiers = [...(aff.tiers || [])].sort((a, b) => a.min_sales - b.min_sales);
 const mil = (n) => (n >= 1e6 ? (n / 1e6).toLocaleString('vi-VN') + ' triệu' : n.toLocaleString('vi-VN') + 'đ');
+import { CTV_BONUS } from '../lib/policy.js';
+const t0 = tiers[0] || { direct: 10, l1: 0, l2: 0 };
+const pend = !t0.l1 && aff.indirect_pending_pct ? aff.indirect_pending_pct : 0;
+const disc = aff.buyer_discount_pct ?? 0;
 const ref = (Astro.url.searchParams.get('ref') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 ---
-<Store title="Cộng tác viên DaLa · Hoa hồng 15–25%, 3 tầng, rút tiền định kỳ" description="Đăng ký cộng tác viên DaLa miễn phí: link giới thiệu riêng, hoa hồng trực tiếp 15–25%, hoa hồng gián tiếp 2 tầng, ví hoa hồng rút về ngân hàng định kỳ." path="/ctv" active="ctv" settings={s}>
+<Store title={`Cộng tác viên DaLa · Hoa hồng ${t0.direct}% mỗi đơn, thưởng mùa Tết`} description={`Đăng ký cộng tác viên DaLa miễn phí: link, mã giới thiệu riêng, hoa hồng ${t0.direct}% trên đơn cà phê Robusta và quà Tết Như Ý, thưởng theo mốc, chi trả hằng tháng.`} path="/ctv" active="ctv" settings={s}>
   <div class="container ctv-page">
     <!-- Khách: giới thiệu + đăng ký -->
     <section id="guest" hidden>
       <div class="ctv-hero">
         <div>
           <span class="eyebrow">Cộng tác viên · Đại lý</span>
-          <h1>Chia sẻ <span class="serif">nắng cao nguyên</span>, nhận hoa hồng mỗi đơn</h1>
+          <h1>Giới thiệu <span class="serif">cà phê, quà Tết Đắk Lắk</span>, nhận hoa hồng mỗi đơn</h1>
           <p class="lead">Không vốn, không ôm hàng. DaLa giao hàng, thu tiền, chăm sóc khách. Bạn chỉ cần chia sẻ link hoặc mã giới thiệu riêng.</p>
           <div class="ctv-steps">
             <div><b>1</b>Tạo tài khoản bằng số điện thoại, điền hồ sơ, có ngay link và mã</div>
-            <div><b>2</b>Khách mua qua link hoặc nhập mã, được giảm {aff.buyer_discount_pct || 5}%</div>
-            <div><b>3</b>Hoa hồng vào ví, rút về ngân hàng ngày {aff.payout_days || 'định kỳ'}</div>
+            <div><b>2</b>Khách mua lẻ qua link hoặc nhập mã của bạn{disc ? `, được giảm ${disc}%` : ''}; bạn nhận {t0.direct}% tiền hàng</div>
+            <div><b>3</b>Hoa hồng vào ví, chi trả {aff.payout_days || 'định kỳ'}</div>
           </div>
         </div>
         <div class="panel auth" id="auth"><p class="muted">Đang tải…</p></div>
@@ -61,7 +65,9 @@ const ref = (Astro.url.searchParams.get('ref') || '').toUpperCase().replace(/[^A
         <div class="sec">Chính sách cộng tác viên</div>
         <div class="policy-box">
           <ul>
-            <li>Hoa hồng trực tiếp {tiers.map((t) => `${t.direct}%`).join(' / ')} theo hạng, gián tiếp 1 và gián tiếp 2 theo bảng hạng; tính trên tiền hàng sau giảm giá, không tính phí ship.</li>
+            <li>Hoa hồng trực tiếp {tiers.map((t) => `${t.direct}%`).join(' / ')} trên đơn bán lẻ qua link, mã của bạn; tính trên tiền hàng sau giảm giá, không tính phí ship. {t0.l1 ? `Giới thiệu thêm CTV: ${t0.l1}% trên doanh số lẻ của người bạn giới thiệu, một tầng.` : pend ? `Hoa hồng giới thiệu thêm CTV (${pend}%, một tầng) chỉ áp dụng khi DaLa thông báo xác nhận.` : ''}</li>
+            <li>Thưởng mùa Tết ({CTV_BONUS.tet_period}) và thưởng cà phê theo tháng do DaLa đối soát, chi kèm bảng kê.</li>
+            <li>Đơn sỉ (từ 21 hộp quà, từ 11 kg cà phê) do DaLa báo giá riêng và không tính hoa hồng CTV, trừ khi DaLa xác nhận khác.</li>
             <li>Hoa hồng ghi nhận khi đơn giao thành công, chuyển sang khả dụng sau {aff.hold_days ?? 7} ngày; huỷ nếu đơn bị huỷ hoặc hoàn hàng.</li>
             <li>Rút tối thiểu {(aff.min_withdraw || 0).toLocaleString('vi-VN')}đ, chi trả {aff.payout_days || 'định kỳ'} về đúng tài khoản ngân hàng đứng tên cộng tác viên.</li>
             <li>DaLa khấu trừ thuế thu nhập cá nhân trên hoa hồng theo quy định hiện hành trước khi chi trả.</li>
@@ -78,24 +84,24 @@ const ref = (Astro.url.searchParams.get('ref') || '').toUpperCase().replace(/[^A
       <datalist id="banks">{['Vietcombank', 'VietinBank', 'BIDV', 'Agribank', 'Techcombank', 'MB Bank', 'ACB', 'VPBank', 'TPBank', 'Sacombank', 'VIB', 'HDBank', 'SHB', 'OCB', 'MSB', 'SeABank', 'LienVietPostBank', 'Nam A Bank', 'Bac A Bank', 'Cake', 'Timo'].map((b) => <option value={b} />)}</datalist>
 
       <section class="ctv-band" style="margin:40px 0">
-        <h2>Ba hạng, ba mức hoa hồng</h2>
-        <p style="max-width:60ch;position:relative;z-index:1">Hạng được xét tự động theo doanh số trực tiếp của tháng này hoặc tháng trước, lấy mức cao hơn.</p>
+        <h2>Hoa hồng rõ ràng, thưởng theo mốc</h2>
+        <p style="max-width:60ch;position:relative;z-index:1">Chính sách cho cộng tác viên bán lẻ Set quà Tết Như Ý và cà phê Robusta. Thưởng tính trên số hộp, số ký bán lẻ trực tiếp; DaLa đối soát và chi trả {aff.payout_days || 'hằng tháng'}.</p>
         <div class="tiers">
-          {tiers.map((t) => (
-            <div class="tier"><small>{t.name}</small><b>{t.direct}%</b><div>Gián tiếp 1: <b style="display:inline;font-size:1rem">{t.l1}%</b> · Gián tiếp 2: <b style="display:inline;font-size:1rem">{t.l2}%</b></div><small>{t.min_sales ? `Doanh số từ ${mil(t.min_sales)}/tháng` : 'Ngay khi đăng ký'}</small></div>
-          ))}
+          <div class="tier"><small>Hoa hồng trực tiếp</small><b>{t0.direct}%</b><small>Trên tiền hàng đơn lẻ qua link, mã của bạn</small></div>
+          <div class="tier"><small>Giới thiệu thêm CTV</small><b>{t0.l1 || pend}%</b><small>{t0.l1 ? 'Một tầng, trên doanh số lẻ của CTV bạn giới thiệu' : 'Một tầng, áp dụng khi DaLa xác nhận xong pháp lý'}</small></div>
+          <div class="tier"><small>Thưởng mùa Tết · {CTV_BONUS.tet_period}</small><b>đến {(CTV_BONUS.tet.at(-1).bonus / 1e6).toLocaleString('vi-VN')} tr</b><small>{CTV_BONUS.tet.map((m) => `${m.from} hộp: ${mil(m.bonus)}`).join(' · ')}</small></div>
+          <div class="tier"><small>Thưởng cà phê mỗi tháng</small><b>+{CTV_BONUS.coffee.at(-1).pct}%</b><small>{CTV_BONUS.coffee.map((m) => `${m.from} kg: +${m.pct}%`).join(' · ')}</small></div>
         </div>
-        <div class="levels"><span>Trực tiếp: đơn từ link, mã của bạn</span><span>Gián tiếp 1: đơn của người bạn mời</span><span>Gián tiếp 2: đơn của người họ mời</span></div>
       </section>
 
       <section class="ctv-example panel">
-        <h3>Ví dụ một tháng</h3>
-        <p class="muted">Bạn là Đại sứ, tự bán 6 triệu. Hai người bạn mời bán mỗi người 3 triệu, và người họ mời bán thêm 4 triệu.</p>
-        <div class="ex-row"><span>Trực tiếp 6.000.000đ × {tiers[1]?.direct ?? 20}%</span><b>{(6e6 * (tiers[1]?.direct ?? 20) / 100).toLocaleString('vi-VN')}đ</b></div>
-        <div class="ex-row"><span>Gián tiếp 1: 6.000.000đ × {tiers[1]?.l1 ?? 2}%</span><b>{(6e6 * (tiers[1]?.l1 ?? 2) / 100).toLocaleString('vi-VN')}đ</b></div>
-        <div class="ex-row"><span>Gián tiếp 2: 4.000.000đ × {tiers[1]?.l2 ?? 1}%</span><b>{(4e6 * (tiers[1]?.l2 ?? 1) / 100).toLocaleString('vi-VN')}đ</b></div>
-        <div class="ex-row total"><span>Tổng hoa hồng</span><b>{((6e6 * (tiers[1]?.direct ?? 20) + 6e6 * (tiers[1]?.l1 ?? 2) + 4e6 * (tiers[1]?.l2 ?? 1)) / 100).toLocaleString('vi-VN')}đ</b></div>
-        <p class="muted" style="font-size:.85rem;margin:12px 0 0">Hoa hồng tính trên tiền hàng sau giảm giá, không tính phí ship. Hoa hồng được ghi nhận khi đơn giao thành công và chuyển sang khả dụng sau {aff.hold_days ?? 7} ngày (thời gian đổi trả). Rút tối thiểu {(aff.min_withdraw || 0).toLocaleString('vi-VN')}đ.</p>
+        <h3>Ví dụ mùa Tết</h3>
+        <p class="muted">Bạn bán lẻ 35 hộp Set quà Tết Như Ý giá 398.000đ và 25 kg cà phê Robusta giá 152.000đ/kg trong tháng 1.</p>
+        <div class="ex-row"><span>Quà Tết: 35 × 398.000đ × {t0.direct}%</span><b>{(35 * 398000 * t0.direct / 100).toLocaleString('vi-VN')}đ</b></div>
+        <div class="ex-row"><span>Thưởng mốc 30 hộp</span><b>{CTV_BONUS.tet[0].bonus.toLocaleString('vi-VN')}đ</b></div>
+        <div class="ex-row"><span>Cà phê: 25 × 152.000đ × ({t0.direct}% + {CTV_BONUS.coffee[0].pct}%)</span><b>{(25 * 152000 * (t0.direct + CTV_BONUS.coffee[0].pct) / 100).toLocaleString('vi-VN')}đ</b></div>
+        <div class="ex-row total"><span>Tổng trước thuế</span><b>{(35 * 398000 * t0.direct / 100 + CTV_BONUS.tet[0].bonus + 25 * 152000 * (t0.direct + CTV_BONUS.coffee[0].pct) / 100).toLocaleString('vi-VN')}đ</b></div>
+        <p class="muted" style="font-size:.85rem;margin:12px 0 0">Hoa hồng tính trên tiền hàng sau giảm giá, không tính phí ship. Ghi nhận khi đơn giao thành công, chuyển sang khả dụng sau {aff.hold_days ?? 7} ngày (thời gian đổi trả). DaLa khấu trừ thuế thu nhập cá nhân theo quy định trước khi chi trả.</p>
       </section>
     </section>
 

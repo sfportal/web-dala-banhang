@@ -59,7 +59,7 @@ export function Welcome() {
     <div className="welcome">
       <img src={logo} alt="DaLa" className="logo" />
       <h1>Chào mừng đến DaLa</h1>
-      <p className="center muted">Nông sản Tây Nguyên của Hợp tác xã DaLa. Quét QR trên bao bì để thấy vườn trồng và phiếu kiểm nghiệm.</p>
+      <p className="center muted">Cà phê Robusta và quà Tết đặc sản Đắk Lắk của Hợp tác xã DaLa.</p>
 
       <div className="section" style={{ margin: '14px 0 0' }}>
         <h2>Để mua nhanh hơn, DaLa xin phép</h2>

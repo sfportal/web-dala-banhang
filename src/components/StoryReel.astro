@@ -1,0 +1,47 @@
+---
+// Câu chuyện DaLa: nhúng video (YouTube hoặc file MP4 trong Cài đặt → Cửa hàng) hoặc chuỗi cảnh chuyển động từ ảnh thật
+const { video = '' } = Astro.props;
+const v = String(video || '').trim();
+const yt = v.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/)?.[1];
+const scenes = [
+  { img: '/assets/img/story-dai-ngan.webp', t: 'Từ đại ngàn Tây Nguyên', d: 'Cà phê Robusta vùng Đắk Lắk, nơi cây cà phê gắn với đời sống bao thế hệ.' },
+  { img: '/assets/img/story-hat-ca-phe.webp', t: 'Rang xay nguyên chất', d: 'Hạt Robusta rang xay nguyên chất, giữ trọn vị đậm của cà phê Tây Nguyên.' },
+  { img: '/assets/img/cafe-robusta-250-bg.webp', t: 'Túi 250 g mang tên DaLa', d: 'Một dòng sản phẩm, một bảng giá rõ ràng theo số ký.' },
+  { img: '/assets/img/story-qua-tet.webp', t: 'Tết Như Ý', d: 'Mật ong An Khang, hạt điều May Mắn, macca Mỹ Mãn, cà phê và táo trong hộp mây tre.' },
+  { img: '/assets/img/set-tet-nhu-y-mo.webp', t: 'Phúc lộc trao tay', d: 'Mua lẻ ngay trên website; doanh nghiệp, đại lý nhận báo giá sỉ.' },
+];
+---
+{yt ? (
+  <div class="reel video" data-reveal><iframe src={`https://www.youtube-nocookie.com/embed/${yt}?rel=0`} title="Câu chuyện DaLa" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+) : v ? (
+  <div class="reel video" data-reveal><video src={v} controls playsinline preload="metadata" poster="/assets/img/story-dai-ngan.webp"></video></div>
+) : (
+  <div class="reel" data-reel data-reveal aria-label="Câu chuyện DaLa">
+    {scenes.map((s, i) => (
+      <figure class:list={['scene', { on: i === 0 }]} style={`--i:${i}`}>
+        <img src={s.img} alt={s.t} loading={i ? 'lazy' : 'eager'} />
+        <figcaption><span class="n">{String(i + 1).padStart(2, '0')}</span><b>{s.t}</b><span>{s.d}</span></figcaption>
+      </figure>
+    ))}
+    <div class="reel-bar">{scenes.map((_, i) => <button aria-label={`Cảnh ${i + 1}`} data-go={i}><i></i></button>)}</div>
+    <button class="reel-play" data-toggle aria-label="Tạm dừng">❚❚</button>
+  </div>
+)}
+<script is:inline>
+(function () {
+  document.querySelectorAll('[data-reel]').forEach(function (reel) {
+    var scenes = reel.querySelectorAll('.scene'), bars = reel.querySelectorAll('[data-go]'), cur = 0, dur = 5200, t0 = performance.now(), paused = false;
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function go(i) { cur = (i + scenes.length) % scenes.length; t0 = performance.now(); scenes.forEach(function (s, k) { s.classList.toggle('on', k === cur); }); }
+    bars.forEach(function (b) { b.onclick = function () { go(+b.dataset.go); }; });
+    reel.querySelector('[data-toggle]').onclick = function () { paused = !paused; this.textContent = paused ? '▶' : '❚❚'; this.setAttribute('aria-label', paused ? 'Phát' : 'Tạm dừng'); t0 = performance.now() - (this._p || 0); };
+    if (reduce) paused = true;
+    (function tick(now) {
+      var k = paused ? null : Math.min(1, (now - t0) / dur);
+      bars.forEach(function (b, j) { var i = b.firstChild; if (k !== null) i.style.width = (j < cur ? 100 : j === cur ? k * 100 : 0) + '%'; });
+      if (k === 1) go(cur + 1);
+      requestAnimationFrame(tick);
+    })(performance.now());
+  });
+})();
+</script>

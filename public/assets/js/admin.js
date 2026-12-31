@@ -350,7 +350,7 @@
   }
 
   // ================================================================ Sản phẩm
-  const LINES = [['chuoi', 'Bột chuối xanh'], ['chanhleo', 'Chanh leo'], ['khoailang', 'Khoai lang'], ['qua', 'Hộp quà'], ['tuoi', 'Trái tươi'], ['combo', 'Combo'], ['khac', 'Khác']];
+  const LINES = [['caphe', 'Cà phê'], ['qua', 'Quà Tết'], ['combo', 'Combo'], ['khac', 'Khác']];
   const KINDS = [['retail', 'Bán lẻ'], ['combo', 'Combo'], ['addon', 'Chỉ bán kèm'], ['b2b', 'B2B/sỉ'], ['gift', 'Quà tặng']];
   VIEWS.products = async (el) => {
     PRODUCTS = null; const ps = await products();
@@ -373,8 +373,8 @@
       { t: 'sec', l: 'Thông tin bán hàng' },
       { k: 'sku', l: 'SKU', s: 2 }, { k: 'name', l: 'Tên', s: 4 }, { k: 'subtitle', l: 'Quy cách hiển thị (VD: Túi 350g)', s: 3 }, { k: 'slug', l: 'Đường dẫn (slug)', s: 3, h: 'Để trống để tự tạo' },
       { k: 'line', l: 'Dòng', t: 'select', o: LINES, s: 2 }, { k: 'kind', l: 'Loại', t: 'select', o: KINDS, s: 2 }, { k: 'sort', l: 'Thứ tự', t: 'number', s: 2 },
-      { k: 'price', l: 'Giá bán', t: 'number', s: 2 }, { k: 'compare_price', l: 'Giá gốc / mua lẻ', t: 'number', s: 2 }, { k: 'wholesale_price', l: 'Giá sỉ', t: 'number', s: 2 },
-      { k: 'cost', l: 'Giá vốn', t: 'number', s: 2 }, { k: 'stock', l: 'Tồn kho', t: 'number', s: 2 }, { k: 'active', l: 'Đang bán', t: 'check', s: 1 }, { k: 'commissionable', l: 'Tính hoa hồng', t: 'check', s: 1 },
+      { k: 'price', l: 'Giá bán', t: 'number', s: 2 }, { k: 'compare_price', l: 'Giá gốc / mua lẻ', t: 'number', s: 2 }, { k: 'wholesale_price', l: 'Giá sỉ (nội bộ, không hiện cho khách)', t: 'number', s: 2 },
+      { k: 'max_retail_qty', l: 'Mua lẻ tối đa/đơn', t: 'number', s: 2, h: 'Vượt mức: khách gửi yêu cầu báo giá sỉ' }, { k: 'unit', l: 'Đơn vị (túi, hộp…)', s: 2 }, { k: 'cost', l: 'Giá vốn', t: 'number', s: 2 }, { k: 'stock', l: 'Tồn kho', t: 'number', s: 2 }, { k: 'active', l: 'Đang bán', t: 'check', s: 1 }, { k: 'commissionable', l: 'Tính hoa hồng', t: 'check', s: 1 },
       { k: 'combo_items', l: 'Thành phần combo', get: () => combo, ph: 'BCX-S10 x1, CLTH-25 x1', h: 'Chỉ cho loại Combo. Tồn kho combo tính theo thành phần.' },
       { t: 'sec', l: 'Kiện hàng (tính phí Goship)' },
       { k: 'weight_g', l: 'Khối lượng (g)', t: 'number', s: 1 }, { k: 'length_cm', l: 'Dài (cm)', t: 'number', s: 1 }, { k: 'width_cm', l: 'Rộng (cm)', t: 'number', s: 1 }, { k: 'height_cm', l: 'Cao (cm)', t: 'number', s: 1 },
@@ -504,7 +504,7 @@
       </dl></div>
       <div class="card">${form([
         { k: 'name', l: 'Tên', s: 3 }, { k: 'email', l: 'Email', s: 3 }, { k: 'province', l: 'Tỉnh', s: 2 }, { k: 'persona', l: 'Chân dung', t: 'select', o: PERSONA, s: 4 },
-        { k: 'address', l: 'Địa chỉ' }, { k: 'tags', l: 'Tag (phẩy)', ph: 'mẹ bỉm, thích chanh leo' }, { k: 'note', l: 'Ghi chú cố định', t: 'textarea', rows: 2 },
+        { k: 'address', l: 'Địa chỉ' }, { k: 'tags', l: 'Tag (phẩy)', ph: 'quà Tết, uống cà phê hằng ngày' }, { k: 'note', l: 'Ghi chú cố định', t: 'textarea', rows: 2 },
       ], c)}<div class="actions"><button class="btn sm" id="saveC">Lưu hồ sơ</button></div></div></div>
       <div class="card"><h3>Ghi chú & việc chăm sóc</h3>
         <div class="form"><div class="f s4"><textarea id="note" rows="2" placeholder="Nội dung cuộc gọi, phản hồi của khách…"></textarea></div><div class="f s2"><button class="btn sm" id="addN">+ Ghi chú</button></div>
@@ -527,7 +527,7 @@
     el.innerHTML = `<div class="filters"><div class="seg" id="tst">${[['open', 'Cần làm'], ['done', 'Đã xong'], ['skipped', 'Bỏ qua']].map(([k, l]) => `<button data-s="${k}" class="${TST === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="seg" id="tdue">${[['today', 'Đến hạn'], ['', 'Tất cả']].map(([k, l]) => `<button data-s="${k}" class="${TDUE === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
       <div class="card" id="tlist"></div>
-      <p class="muted small">Hệ thống tự tạo việc: hỏi thăm 3 ngày sau khi giao, nhắc mua lại theo chu kỳ dùng của sản phẩm (bột chuối ~25 ngày, gói dùng thử ~14 ngày, chanh leo ~35 ngày).</p>`;
+      <p class="muted small">Hệ thống tự tạo việc: hỏi thăm 3 ngày sau khi giao, nhắc mua lại theo chu kỳ dùng của sản phẩm (cà phê ~30 ngày, quà Tết nhắc lại mùa Tết năm sau).</p>`;
     const TY = { followup: 'Hỏi thăm sau giao', repurchase: 'Nhắc mua lại', review: 'Xin đánh giá', callback: 'Gọi lại', custom: 'Khác' };
     const load = async () => {
       const rows = await api(`/tasks?status=${TST}&due=${TDUE}`);
@@ -756,7 +756,7 @@
           <div class="f s2" style="align-self:end"><button class="btn sm" id="saveZalo">Lưu khoá</button></div></div>
       </div>
       <div class="g2">
-        <div class="card" id="sShop"><h2>Cửa hàng</h2>${form([{ k: 'name', l: 'Tên', s: 2 }, { k: 'legal_name', l: 'Tên pháp lý', s: 4 }, { k: 'slogan', l: 'Slogan' }, { k: 'hotline', l: 'Hotline', s: 2 }, { k: 'zalo', l: 'Zalo', s: 2 }, { k: 'email', l: 'Email', s: 2 }, { k: 'address', l: 'Địa chỉ' }, { k: 'facebook', l: 'Facebook', s: 3 }, { k: 'zalo_oa', l: 'Zalo OA', s: 3 }, { k: 'tiktok_shop', l: 'TikTok Shop', s: 3 }, { k: 'shopee_shop', l: 'Shopee', s: 3 }], shop)}</div>
+        <div class="card" id="sShop"><h2>Cửa hàng</h2>${form([{ k: 'name', l: 'Tên', s: 2 }, { k: 'legal_name', l: 'Tên pháp lý', s: 4 }, { k: 'slogan', l: 'Slogan' }, { k: 'hotline', l: 'Hotline', s: 2 }, { k: 'zalo', l: 'Zalo', s: 2 }, { k: 'email', l: 'Email', s: 2 }, { k: 'address', l: 'Địa chỉ' }, { k: 'facebook', l: 'Facebook', s: 3 }, { k: 'zalo_oa', l: 'Zalo OA', s: 3 }, { k: 'tiktok_shop', l: 'TikTok Shop', s: 3 }, { k: 'shopee_shop', l: 'Shopee', s: 3 }, { k: 'story_video', l: 'Video câu chuyện (link YouTube hoặc file MP4; để trống dùng chuỗi ảnh)', s: 6 }], shop)}</div>
         <div class="card" id="sPay"><h2>Thanh toán</h2>
           ${form([{ k: 'online_enabled', l: 'Bật chuyển khoản QR (SePay)', t: 'check', s: 3 }, { k: 'cod_enabled', l: 'Bật COD', t: 'check', s: 3 }, { k: 'cod_max', l: 'COD tối đa (đ)', t: 'number', s: 3 }, { k: 'expire_minutes', l: 'Huỷ đơn QR chưa trả sau (phút)', t: 'number', s: 3 }], pay)}
           <details style="margin-top:10px"><summary class="muted small">Tài khoản dự phòng (khi chưa có SePay)</summary>${form([{ k: 'bank', l: 'Mã ngân hàng (VD: VCB, MB)', s: 2, get: (v) => v.bank?.bank }, { k: 'account', l: 'Số tài khoản', s: 2, get: (v) => v.bank?.account }, { k: 'holder', l: 'Chủ tài khoản', s: 2, get: (v) => v.bank?.holder }], pay).replace('class="form"', 'class="form" id="sBank"')}</details>

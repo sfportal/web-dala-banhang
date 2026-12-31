@@ -1,6 +1,6 @@
 # DaLa · Website bán hàng, cộng tác viên và quản trị
 
-Website bán lẻ cho DaLa ("Nắng cao nguyên, quét QR thấy vườn"), xây theo kế hoạch bán lẻ nội địa 2027–2029.
+Website bán lẻ cho DaLa (cà phê Robusta và quà Tết Như Ý, "Từ đại ngàn Tây Nguyên"), xây theo kế hoạch bán lẻ nội địa 2027–2029.
 
 - **Công nghệ**: Astro 7 (SSR) chạy trên Cloudflare Workers, cơ sở dữ liệu Cloudflare D1.
 - **Thanh toán**: chuyển khoản VietQR qua SePay (hệ thống Thu-Chi) hoặc trả tiền khi nhận hàng (COD).

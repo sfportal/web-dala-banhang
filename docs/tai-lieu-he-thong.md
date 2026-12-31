@@ -4,10 +4,11 @@ Tài liệu này mô tả đầy đủ tính năng của website DaLa và trang 
 
 ## 1. Tổng quan
 
-- **Thương hiệu**: DaLa, thuộc HTX Nông nghiệp Công nghệ cao DaLa (Buôn Ma Thuột, Đắk Lắk). Khẩu hiệu: "Nắng cao nguyên, quét QR thấy vườn".
-- **Sản phẩm**: trái cây Tây Nguyên chế biến lành mạnh, không đường thêm. Các dòng chính: bột chuối xanh (kháng tinh bột), chanh leo sấy thăng hoa, cốt chanh leo nguyên chất, khoai lang sấy dẻo, chanh leo tím tươi, hộp quà và combo.
-- **Điểm khác biệt**: mỗi lô hàng có mã QR truy xuất (vườn trồng, ngày chế biến, phiếu kiểm nghiệm).
-- **Kênh bán**: website, cộng tác viên (CTV, affiliate 3 tầng), TikTok Shop, Shopee, Zalo, B2B. Mọi đơn đều quản lý tập trung trong trang quản trị.
+- **Thương hiệu**: DaLa, thuộc HTX Nông nghiệp Công nghệ cao DaLa. Khẩu hiệu: "Từ đại ngàn Tây Nguyên".
+- **Liên hệ**: hotline, Zalo 0905 355 257; email htxdala@gmail.com; địa chỉ thôn Hoà Thắng, xã Ea Knuếc, tỉnh Đắk Lắk.
+- **Sản phẩm** (từ 01/2027): (1) **Cà phê Robusta rang xay** Tây Nguyên – Đắk Lắk, rang xay nguyên chất, túi 250 g; bán theo túi hoặc gói 1 kg (4 túi). (2) **Set quà Tết Như Ý 2027**: hộp mây tre gồm mật ong (An Khang), hạt điều (May Mắn), hạt macca (Mỹ Mãn), cà phê Robusta 250 g và táo. Dung tích, khối lượng từng món trong hộp quà đang được cập nhật.
+- **Bán lẻ và bán sỉ**: giá trên website là giá bán lẻ. Mỗi đơn lẻ tối đa 20 hộp quà Tết và 10 kg cà phê. Từ 21 hộp hoặc 11 kg là đơn sỉ: giá sỉ theo bậc số lượng, **không công khai**, khách gửi yêu cầu ở `/ban-si` để DaLa gọi lại báo giá.
+- **Kênh bán**: website, cộng tác viên (CTV), đại lý và khách sỉ, TikTok Shop, Shopee, Zalo Mini App. Mọi đơn đều quản lý tập trung trong trang quản trị.
 - **Công nghệ**: Astro 7 (render phía máy chủ) chạy trên Cloudflare Workers, cơ sở dữ liệu Cloudflare D1 (SQLite). Không có máy chủ riêng.
 - **Thanh toán**: chuyển khoản VietQR (SePay đối soát tự động) hoặc COD.
 - **Giao hàng**: Goship (GHN, GHTK, Viettel Post, J&T, Best Express…), phí tính theo khối lượng, kích thước, hàng dễ vỡ.
@@ -18,18 +19,19 @@ Tài liệu này mô tả đầy đủ tính năng của website DaLa và trang 
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `/` | Trang chủ: hero chuyển động, câu chuyện từng dòng sản phẩm, gợi ý sản phẩm theo chân dung khách (văn phòng, mẹ và bé, kiểm soát đường huyết, quà tặng…), hành trình QR, combo, Flash Sale. |
-| `/san-pham` | Danh sách sản phẩm, lọc theo dòng. |
+| `/` | Trang chủ: hero, câu chuyện DaLa dạng video (nhúng video YouTube/MP4 nếu có trong cài đặt, không có thì là chuỗi cảnh chuyển động từ ảnh thật), chọn theo nhu cầu (gia đình, quà biếu mua lẻ; văn phòng, doanh nghiệp, quán, đại lý dẫn tới báo giá sỉ), cà phê Robusta, Set quà Tết Như Ý, khối bán sỉ, khối cộng tác viên, câu hỏi thường gặp. |
+| `/ban-si` | Bán sỉ, đại lý, quà doanh nghiệp: nêu ngưỡng số lượng (không nêu giá sỉ) và form yêu cầu báo giá. Mỗi yêu cầu tạo phiếu hỗ trợ chủ đề B2B, ưu tiên cao, trong quản trị. |
+| `/san-pham` | Danh sách sản phẩm, lọc: Tất cả, Cà phê Robusta, Quà Tết. |
 | `/san-pham/{slug}` | Chi tiết sản phẩm: ảnh, giá, giá gạch, lợi ích, cách dùng, thành phần, khối lượng, nhãn, link TikTok Shop/Shopee, sản phẩm gợi ý, dữ liệu có cấu trúc (JSON-LD Product). |
 | `/flash-sale` | Chương trình Flash Sale đang chạy, đếm ngược, số suất còn lại. |
 | `/thanh-toan` | Thanh toán một trang (mục 3). |
 | `/don-hang/{mã}?t={chữ ký}` | Trang theo dõi đơn hàng. Link có chữ ký nên chỉ người có link mới xem được. |
 | `/tai-khoan` | Tài khoản khách hàng (mục 4). |
 | `/ctv` | Trang cộng tác viên: giới thiệu, đăng ký, bảng điều khiển CTV (mục 5). |
-| `/truy-xuat` và `/lo/{mã lô}` | Tra cứu lô hàng bằng mã QR: vườn, ngày thu hoạch, ngày chế biến, kiểm nghiệm. Mỗi lượt quét được ghi nhận vào analytics. |
+| `/truy-xuat` và `/lo/{mã lô}` | Tra cứu lô hàng theo mã lô (chỉ dùng khi DaLa tạo lô trong quản trị; bao bì hiện tại chưa in QR lô). |
 | `/cau-chuyen` | Câu chuyện thương hiệu. |
 | `/blog`, `/blog/{slug}` | Bài viết. |
-| `/chinh-sach` | Chính sách giao hàng, đổi trả, thanh toán, cộng tác viên, bảo mật. Nội dung CTV tự cập nhật theo cài đặt. |
+| `/chinh-sach` | Chính sách giao hàng, đổi trả, bán lẻ và bán sỉ, thanh toán, cộng tác viên, bảo mật. Nội dung CTV tự cập nhật theo cài đặt. |
 | `/lien-he` | Form liên hệ. Mỗi lần gửi tạo một phiếu hỗ trợ trong quản trị; chủ đề khiếu nại và đổi trả được ưu tiên cao. |
 | `/sitemap.xml`, `/robots.txt` | SEO. |
 
@@ -101,7 +103,7 @@ Trạng thái thanh toán: chưa thanh toán, thanh toán một phần, đã tha
 - Dùng khi: tạo tài khoản, xác thực số điện thoại, quên mật khẩu, đăng ký CTV (tuỳ cài đặt).
 - Chống spam: 60 giây giữa hai lần gửi, tối đa 5 mã/giờ mỗi số, 15 mã/giờ mỗi địa chỉ IP; mã hết hạn sau 5 phút; sai 5 lần phải gửi lại.
 
-## 5. Cộng tác viên (affiliate 3 tầng)
+## 5. Cộng tác viên
 
 ### Đăng ký
 - Đăng ký từ tài khoản khách hàng. Hồ sơ gồm: họ tên theo CCCD, ngày sinh (đủ 18 tuổi), số CCCD, địa chỉ, ngân hàng và số tài khoản đứng tên mình, mã số thuế cá nhân, xác nhận đã đọc chính sách (lưu phiên bản chính sách và thời điểm đồng ý).
@@ -109,9 +111,11 @@ Trạng thái thanh toán: chưa thanh toán, thanh toán một phần, đã tha
 - Mỗi CTV có mã giới thiệu và link riêng (`?ref=mã`). Người đăng ký qua link của CTV khác trở thành tuyến dưới của người đó.
 
 ### Hoa hồng
-- Ba tầng: **trực tiếp** (CTV bán), **gián tiếp 1** (người tuyển CTV đó), **gián tiếp 2** (người tuyển của người tuyển).
+- Chính sách hiện hành (01/2027): **hoa hồng trực tiếp 10%** trên đơn bán lẻ qua link, mã của CTV. Hoa hồng giới thiệu thêm CTV (3%, chỉ một tầng) **chưa áp dụng**, chỉ áp dụng khi DaLa thông báo xác nhận pháp lý. Đơn sỉ do DaLa báo giá riêng không tính hoa hồng CTV, trừ khi DaLa xác nhận khác.
+- Thưởng mùa Tết (01/01–05/02/2027), bán lẻ cộng dồn: 30 hộp thưởng 200.000đ, 80 hộp 600.000đ, 150 hộp 1.500.000đ. Thưởng cà phê theo tháng: từ 20 kg +1%, 50 kg +2%, 100 kg +3% trên doanh số cà phê bán lẻ trực tiếp. Thưởng do DaLa đối soát và chi kèm bảng kê, chưa tự động trong hệ thống.
+- Hệ thống hỗ trợ tối đa 3 tầng (trực tiếp, gián tiếp 1, gián tiếp 2) và nhiều hạng; mức đang dùng đọc trong cài đặt.
 - Cơ sở tính: tiền hàng được tính hoa hồng sau khi trừ giảm giá theo tỷ lệ, không tính phí giao hàng.
-- Ba hạng tự xét theo doanh số. Mặc định: Thành viên (từ 0đ: 15% / 2% / 1%), Đại sứ (từ 5.000.000đ: 20% / 2% / 1%), Trưởng nhóm (từ 20.000.000đ: 25% / 3% / 1%). Các mức có thể đổi trong quản trị.
+- Hiện có một hạng "Cộng tác viên" (10% / 0% / 0%). Các mức có thể đổi trong quản trị.
 - Gắn khách: khách mua qua link/mã CTV được gắn với CTV đó (cookie 30 ngày); khi bật "gắn trọn đời", các đơn sau cùng số điện thoại vẫn tính cho CTV đó.
 - **CTV tự mua** (số điện thoại người mua trùng số của CTV): mặc định vẫn có hoa hồng trực tiếp và doanh số xét hạng, nhưng không được cộng giảm giá mã CTV. Quản trị có thể chọn chế độ khác (không tính hoa hồng trực tiếp, hoặc tính như đơn thường kèm giảm giá).
 - CTV bị khoá không nhận hoa hồng.
@@ -119,7 +123,7 @@ Trạng thái thanh toán: chưa thanh toán, thanh toán một phần, đã tha
 ### Ví hoa hồng và rút tiền
 - Hoa hồng ở trạng thái "chờ" trong thời gian đổi trả (mặc định 7 ngày sau khi đơn hoàn tất), sau đó tự chuyển sang "khả dụng".
 - Đơn huỷ hoặc hoàn hàng thì huỷ hoa hồng.
-- CTV gửi yêu cầu rút tiền về ngân hàng, tối thiểu 200.000đ (mặc định), chi trả theo lịch (mặc định ngày 5 và 20 hằng tháng). DaLa khấu trừ thuế thu nhập cá nhân theo quy định trước khi chi trả.
+- CTV gửi yêu cầu rút tiền về ngân hàng, tối thiểu 200.000đ (mặc định), chi trả hằng tháng kèm bảng kê từng đơn. DaLa khấu trừ thuế thu nhập cá nhân theo quy định trước khi chi trả.
 - Số dư rút được = hoa hồng khả dụng trừ các lệnh rút đang chờ, đã duyệt hoặc đã chi.
 
 ### Bảng điều khiển CTV (`/ctv`)
@@ -151,7 +155,7 @@ KPI theo khoảng ngày (doanh thu và số đơn so với kỳ trước, giá t
 - Lịch sử đơn (khách xem được): xem toàn bộ dòng thời gian, thêm cập nhật gửi khách (tiêu đề, chi tiết, công khai hay nội bộ), sửa ngày giao dự kiến.
 
 ### 6.3 Sản phẩm và combo
-SKU, tên, dòng sản phẩm (bột chuối xanh, chanh leo, khoai lang, hộp quà, trái tươi, combo, khác), loại (bán lẻ, combo, chỉ bán kèm), giá bán, giá gạch, giá sỉ, giá vốn, tồn kho, ảnh, mô tả, câu chuyện, lợi ích, cách dùng, thành phần, nhãn, chân dung khách phù hợp, thành phần combo, link TikTok Shop/Shopee, SEO (tiêu đề, mô tả), khối lượng, kích thước, hàng dễ vỡ, có tính hoa hồng hay không, thứ tự hiển thị, ẩn/hiện.
+SKU, tên, dòng sản phẩm (cà phê, quà Tết, combo, khác), loại (bán lẻ, combo, chỉ bán kèm), giá bán lẻ, giá gạch (giá niêm yết), giá sỉ và giá vốn (chỉ nội bộ, không bao giờ trả ra API công khai), giới hạn mua lẻ mỗi đơn và đơn vị tính, tồn kho, ảnh, mô tả, câu chuyện, lợi ích, cách dùng, thành phần, nhãn, chân dung khách phù hợp, thành phần combo, link TikTok Shop/Shopee, SEO (tiêu đề, mô tả), khối lượng, kích thước, hàng dễ vỡ, có tính hoa hồng hay không, thứ tự hiển thị, ẩn/hiện.
 
 ### 6.4 Flash Sale
 Tạo chương trình có thời gian bắt đầu/kết thúc; mỗi sản phẩm có giá sale, tổng suất, giới hạn mỗi đơn; theo dõi số suất đã bán.
@@ -212,8 +216,10 @@ Ngoài ra: khi đơn hoàn tất thì cộng điểm, tạo việc chăm sóc v�
 - Điểm đổi được coi như giảm giá, nên hoa hồng tính trên số tiền khách thực trả.
 - Mỗi đơn chỉ gắn một CTV, theo thứ tự ưu tiên: mã CTV nhập ở bước thanh toán, rồi link giới thiệu (cookie), rồi CTV đã gắn với số điện thoại khách.
 - Đơn sàn (TikTok Shop, Shopee) không cộng điểm và thường không có số điện thoại thật của khách.
-- Đổi trả trong 7 ngày nếu lỗi sản xuất, hư hỏng khi vận chuyển hoặc giao sai; trái tươi hỗ trợ trong 48 giờ. Khách quay video khi mở hàng và gửi qua `/lien-he` kèm mã đơn.
-- Sản phẩm là thực phẩm, không phải thuốc; không quảng cáo tác dụng chữa bệnh.
+- Đổi trả trong 7 ngày nếu lỗi sản xuất, hư hỏng khi vận chuyển hoặc giao sai; Khách quay video khi mở hàng và gửi qua `/lien-he` kèm mã đơn.
+- Sản phẩm là thực phẩm; không quảng cáo sai công dụng.
+- Giới hạn mua lẻ: giỏ hàng tự giảm số lượng về mức tối đa mỗi đơn (20 hộp quà Tết; 40 túi 250 g, tức 10 kg cà phê, tính cả gói 1 kg) và nhắc khách gửi yêu cầu báo giá sỉ.
+- Giá sỉ không xuất hiện trên trang, API công khai hay tài liệu này.
 
 ## 9. Tích hợp qua hệ thống Thu-Chi
 
@@ -259,6 +265,7 @@ Các API dưới đây không cần đăng nhập, trả JSON. Địa chỉ gố
 | `GET /api/orders/{mã đơn}?t={chữ ký}` | Trạng thái một đơn. Chỉ dùng được với link đơn hợp lệ mà khách nhận khi đặt hàng. |
 | `GET /api/lot/{mã lô}` | Thông tin truy xuất của lô hàng. |
 | `GET /api/geo/cities`, `/api/geo/districts?city=`, `/api/geo/wards?district=` | Danh mục địa giới hành chính dùng khi nhập địa chỉ. |
+| `POST /api/quote` | Gửi yêu cầu báo giá sỉ: `name`, `phone`, `items` (`product`, `qty`), tuỳ chọn `company`, `buyer_type` (`dai_ly`, `quan`, `doanh_nghiep`, `van_phong`, `khac`), `need_date`, `deliver_to`, `pay` (`now`, `later`), `invoice`, `note`, `email`. Không trả giá; DaLa gọi lại báo giá. |
 | `GET /api/version` | Phiên bản website đang chạy. |
 
 Các API quản trị (`/api/admin/*`), tài khoản khách (`/api/account/*`) và CTV đều cần đăng nhập, không dành cho hệ thống bên ngoài.
@@ -269,8 +276,11 @@ Các API quản trị (`/api/admin/*`), tài khoản khách (`/api/account/*`) v
 - Muốn biết phí ship và ngày giao, dùng `POST /api/cart/quote` với địa chỉ của khách, hoặc hướng dẫn khách vào trang thanh toán.
 - Không hứa thời gian giao chính xác; nói "dự kiến" theo kết quả báo giá.
 - Đơn đã đặt: hướng dẫn khách mở link đơn trong tin nhắn xác nhận, hoặc đăng nhập `/tai-khoan` bằng số điện thoại đã đặt.
-- Khiếu nại, đổi trả, hợp tác B2B, đăng ký CTV: dẫn tới `/lien-he` (chọn chủ đề) hoặc `/ctv`.
-- Không nói sản phẩm chữa bệnh hay thay thế thuốc.
+- Khiếu nại, đổi trả: dẫn tới `/lien-he`. Đăng ký CTV: `/ctv`.
+- Khách hỏi giá sỉ, đại lý, quà doanh nghiệp, hoặc muốn mua quá 20 hộp quà Tết hay quá 10 kg cà phê: **không nêu con số giá sỉ**, nói giá sỉ giảm theo bậc số lượng và dẫn khách tới `/ban-si` (hoặc gọi 0905 355 257) để DaLa báo giá.
+- Hoa hồng giới thiệu thêm CTV chưa áp dụng; đừng hứa với khách.
+- Không nói sản phẩm có tác dụng chữa bệnh. Không nói DaLa tự sản xuất cà phê khi chưa có xác nhận; nói "cà phê Robusta Tây Nguyên – Đắk Lắk, rang xay nguyên chất, mang thương hiệu DaLa".
+- Chưa có thông tin VAT, phí vận chuyển cố định hay hạn chót đặt quà Tết: nói DaLa sẽ báo theo từng đơn.
 - Không hỏi hay lưu số CCCD, mã số thuế, mật khẩu, mã OTP của khách trong cuộc trò chuyện.
 
 ## 13. Vận hành kỹ thuật

@@ -149,9 +149,11 @@
     for (const e of q.errors || []) html += `<div class="err-box">${esc(e)}</div>`;
     html += lines.map((l) => `<div class="line-item"><img src="${esc(l.image.replace('.webp', '-sm.webp'))}" alt="" onerror="this.src='${esc(l.image)}'"><div><div class="n">${esc(l.name)}</div><div class="s">${esc(l.subtitle || '')}${l.flashQty ? ` · <span style="color:var(--red);font-weight:700">⚡ ${l.flashQty} suất Flash</span>` : ''}</div>
       <div class="qty"><button data-q="-1" data-sku="${esc(l.sku)}" aria-label="Giảm">−</button><span>${l.qty}</span><button data-q="1" data-sku="${esc(l.sku)}" aria-label="Tăng">+</button></div></div><div class="p">${vnd(l.amount)}</div></div>`).join('');
-    // gợi ý mua kèm khoai lang (chỉ bán kèm)
-    if (!cart.items.some((i) => i.sku === 'KL-250' || i.sku.startsWith('COMBO'))) {
-      html += `<div class="upsell"><img src="/assets/img/kl-250-sm.webp" alt=""><div><b style="font-size:.9rem">Mua kèm khoai lang sấy dẻo</b><div class="s muted" style="font-size:.8rem">Không đường · 250g · chỉ bán kèm đơn</div></div><button class="btn sm" data-add="KL-250" data-img="/assets/img/kl-250-sm.webp">+ 59.000đ</button></div>`;
+    // vượt giới hạn mua lẻ: mời gửi yêu cầu báo giá sỉ
+    if ((q.errors || []).some((e) => /báo giá sỉ/.test(e))) html += `<a class="btn sm block" href="/ban-si" style="margin:6px 0 10px">Gửi yêu cầu báo giá sỉ</a>`;
+    // gợi ý mua kèm một túi cà phê khi giỏ chưa có cà phê
+    if (!cart.items.some((i) => i.sku.startsWith('CF-'))) {
+      html += `<div class="upsell"><img src="/assets/img/cafe-robusta-250-sm.webp" alt=""><div><b style="font-size:.9rem">Thêm cà phê Robusta 250 g</b><div class="s muted" style="font-size:.8rem">Rang xay nguyên chất · Tây Nguyên – Đắk Lắk</div></div><button class="btn sm" data-add="CF-ROB-250" data-img="/assets/img/cafe-robusta-250-sm.webp">+ Thêm</button></div>`;
     }
     body.innerHTML = html;
     foot.innerHTML = `<div class="sum-row"><span>Tạm tính</span><b>${vnd(q.subtotal)}</b></div>

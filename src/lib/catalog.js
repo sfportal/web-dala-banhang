@@ -72,6 +72,31 @@ export async function loadCatalog(env) {
 }
 
 /**
+ * Giới hạn mua lẻ mỗi đơn (max_retail_qty, tính cả hàng nằm trong combo, VD gói 1 kg = 4 túi).
+ * Vượt mức thì giảm số lượng và nhắc khách gửi yêu cầu báo giá sỉ ở /ban-si.
+ */
+export function capRetail(qtyBySku, bySku, errors) {
+  const parts = (sku) => {
+    const p = bySku.get(sku);
+    return p && p.kind === 'combo' && Array.isArray(p.combo_items) && p.combo_items.length ? p.combo_items.map((c) => [c.sku, Math.max(1, c.qty)]) : [[sku, 1]];
+  };
+  const caps = [...bySku.values()].filter((p) => p.max_retail_qty > 0);
+  for (const base of caps) {
+    const users = [...qtyBySku.keys()].map((sku) => [sku, parts(sku).find(([b]) => b === base.sku)?.[1] || 0]).filter(([, u]) => u > 0);
+    let total = users.reduce((s, [sku, u]) => s + qtyBySku.get(sku) * u, 0);
+    if (total <= base.max_retail_qty) continue;
+    // giảm hàng lẻ trước, rồi đến gói lớn
+    for (const [sku, u] of users.sort((a, b) => a[1] - b[1])) {
+      while (total > base.max_retail_qty && qtyBySku.get(sku) > 0) { qtyBySku.set(sku, qtyBySku.get(sku) - 1); total -= u; }
+      if (!qtyBySku.get(sku)) qtyBySku.delete(sku);
+    }
+    const unit = base.unit || 'sản phẩm';
+    const lim = base.weight === '250 g' ? `${base.max_retail_qty} ${unit} (${base.max_retail_qty / 4} kg)` : `${base.max_retail_qty} ${unit}`;
+    errors.push(`${base.name}: mua lẻ tối đa ${lim} mỗi đơn, đã giảm số lượng. Đặt nhiều hơn vui lòng gửi yêu cầu báo giá sỉ tại trang Bán sỉ.`);
+  }
+}
+
+/**
  * Tính giá giỏ hàng phía server (không tin giá từ trình duyệt).
  * input: { items:[{sku, qty}], voucher, ref, phone, to:{city,district,ward,province}, payment_method, rate_id }
  */
@@ -89,6 +114,7 @@ export async function priceCart(env, input, { withShipping = true } = {}) {
     if (!qty) continue;
     qtyBySku.set(sku, (qtyBySku.get(sku) || 0) + qty);
   }
+  capRetail(qtyBySku, bySku, errors);
   for (const [sku, qty0] of qtyBySku) {
     const p = bySku.get(sku);
     if (!p) { errors.push(`Sản phẩm ${sku} không còn bán`); continue; }

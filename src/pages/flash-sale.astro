@@ -7,7 +7,7 @@ const cat = await loadCatalog(env);
 const items = cat.products.filter((p) => p.flash);
 const others = cat.products.filter((p) => !p.flash && p.kind !== 'addon').slice(0, 4);
 ---
-<Store title="Flash Sale DaLa: giá sốc, số suất có hạn" description="Flash Sale trái cây Tây Nguyên chế biến lành mạnh: bột chuối xanh, chanh leo sấy thăng hoa, combo. Số suất có hạn, đếm ngược theo thời gian thực." active="flash" path="/flash-sale">
+<Store title="Flash Sale DaLa: giá sốc, số suất có hạn" description="Flash Sale DaLa: cà phê Robusta Đắk Lắk và quà Tết Như Ý giá ưu đãi, số suất có hạn." active="flash" path="/flash-sale">
   <section class="section" style="padding-top:30px">
     <div class="container">
       <div class="flash" data-reveal="zoom">

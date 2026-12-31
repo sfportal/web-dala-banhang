@@ -156,6 +156,30 @@ async function publicApi(request, env, url, p, m, ctx) {
     return json({ ok: true });
   }
 
+  // Yêu cầu báo giá sỉ: giá sỉ không công khai, DaLa liên hệ báo giá theo bậc số lượng
+  if (p === '/api/quote' && m === 'POST') {
+    const b = await readBody(request);
+    if (b.website) return json({ ok: true });
+    const phone = normPhone(b.phone);
+    if (!validPhone(phone)) throw new HttpError(400, 'Số điện thoại chưa đúng');
+    const name = String(b.name || '').trim().slice(0, 80);
+    if (!name) throw new HttpError(400, 'Vui lòng nhập họ tên');
+    const items = (Array.isArray(b.items) ? b.items : []).slice(0, 10)
+      .map((i) => ({ product: String(i.product || '').slice(0, 80), qty: Math.max(0, Math.floor(Number(i.qty) || 0)) })).filter((i) => i.product && i.qty > 0);
+    if (!items.length) throw new HttpError(400, 'Vui lòng chọn sản phẩm và số lượng');
+    const T = { dai_ly: 'Đại lý, nhà phân phối', quan: 'Quán cà phê, nhà hàng', doanh_nghiep: 'Doanh nghiệp đặt quà', van_phong: 'Văn phòng', khac: 'Khác' };
+    const line = (k, v) => (v ? `${k}: ${String(v).slice(0, 300)}\n` : '');
+    const msg = 'YÊU CẦU BÁO GIÁ SỈ\n'
+      + items.map((i) => `- ${i.product}: ${i.qty}`).join('\n') + '\n'
+      + line('Đơn vị', b.company) + line('Loại khách', T[b.buyer_type] || null) + line('Ngày cần nhận', b.need_date)
+      + line('Giao tới', b.deliver_to) + line('Thanh toán', b.pay === 'later' ? 'Thanh toán sau' : b.pay === 'now' ? 'Thanh toán ngay' : null)
+      + line('Xuất hoá đơn', b.invoice ? 'Có' : null) + line('Ghi chú', b.note);
+    const c = await first(env, 'SELECT id FROM customers WHERE phone=?', phone);
+    await run(env, 'INSERT INTO tickets (customer_id, name, phone, email, topic, message, order_code, channel, priority) VALUES (?,?,?,?,?,?,?,?,?)',
+      c?.id || null, name, phone, b.email ? String(b.email).slice(0, 120) : null, 'b2b', msg.slice(0, 2000), null, 'web', 'high');
+    return json({ ok: true });
+  }
+
   if (p === '/api/contact' && m === 'POST') {
     const b = await readBody(request);
     if (b.website) return json({ ok: true });
@@ -807,6 +831,7 @@ function productFields(b) {
     seo_title: b.seo_title || null, seo_desc: b.seo_desc || null, commissionable: b.commissionable === false || b.commissionable === 0 ? 0 : 1,
     weight_g: num(b.weight_g) ?? 300, length_cm: num(b.length_cm) ?? 15, width_cm: num(b.width_cm) ?? 10, height_cm: num(b.height_cm) ?? 10,
     fragile: b.fragile ? 1 : 0, sort: num(b.sort) ?? 100, active: b.active === false || b.active === 0 ? 0 : 1,
+    max_retail_qty: num(b.max_retail_qty) || null, unit: b.unit ? String(b.unit).trim().slice(0, 20) : null,
   };
 }
 

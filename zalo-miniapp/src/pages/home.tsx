@@ -7,10 +7,9 @@ import logo from '../logo.png';
 
 // Cùng bộ lọc với trang /san-pham của website
 const LINES: [string, string][] = [
-  ['', 'Tất cả'], ['chu-luc', 'Chủ lực'], ['combo', 'Combo & hộp quà'], ['dung-thu', 'Cỡ dùng thử'], ['chuoi', 'Bột chuối xanh'], ['chanhleo', 'Chanh leo'], ['quan', 'Cho quán'],
+  ['', 'Tất cả'], ['caphe', 'Cà phê Robusta'], ['qua', 'Quà Tết'],
 ];
-const match = (p: Product, f: string) => !f ? true : f === 'chu-luc' ? p.kind === 'main' || p.kind === 'b2b' : f === 'combo' ? ['combo', 'gift'].includes(p.kind)
-  : f === 'dung-thu' ? p.kind === 'trial' : f === 'quan' ? p.kind === 'b2b' || !!p.personas?.includes('quan-tra') : p.line === f;
+const match = (p: Product, f: string) => !f || p.line === f;
 
 export default function HomePage() {
   const { catalog, catalogError, reloadCatalog, add } = useStore();
@@ -35,8 +34,8 @@ export default function HomePage() {
       <div className="hero">
         <img src={logo} alt="DaLa" className="logo" />
         <div>
-          <div className="hero-t">Nắng cao nguyên</div>
-          <div className="hero-s">Quét QR thấy vườn · Hợp tác xã DaLa</div>
+          <div className="hero-t">Từ đại ngàn Tây Nguyên</div>
+          <div className="hero-s">Cà phê Robusta · Quà Tết Như Ý · HTX DaLa</div>
         </div>
       </div>
       <div className="search">
