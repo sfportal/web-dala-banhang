@@ -3,6 +3,9 @@
 Mỗi lần gộp vào `main`, website tự deploy. Khi tăng `version` trong `package.json` và thêm mục tương ứng ở đây, lần deploy đó tự tạo bản phát hành `v<phiên bản>` trên GitHub.
 Quy ước: tính năng mới tăng số giữa (1.4.0 → 1.5.0), sửa lỗi tăng số cuối (1.5.0 → 1.5.1).
 
+## 1.11.4 – 31/12/2026
+- Giá bán lẻ mới: cà phê túi 250 g 40.000đ, gói 1 kg 160.000đ, Set quà Tết Như Ý 420.000đ; bỏ giá gạch ngang và nhãn giảm giá. Câu hỏi thường gặp, ví dụ hoa hồng CTV cập nhật theo. Đơn đã đặt giữ giá cũ.
+
 ## 1.11.3 – 31/12/2026
 - Tạm ẩn truy xuất nguồn gốc vì sản phẩm chưa có QR truy xuất trên bao bì: `/truy-xuat` và `/lo/{mã}` chuyển về trang sản phẩm, `/api/lot` trả 404, trang sản phẩm không hiện mã lô. Mở lại bằng `TRACE_ENABLED` trong `src/lib/policy.js`.
 - Khung cuối bài viết blog đổi nội dung theo sản phẩm hiện tại (bỏ chữ QR truy xuất, "không đường thêm" và mã giảm giá cũ).

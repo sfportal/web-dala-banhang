@@ -96,11 +96,11 @@ const ref = (Astro.url.searchParams.get('ref') || '').toUpperCase().replace(/[^A
 
       <section class="ctv-example panel">
         <h3>Ví dụ mùa Tết</h3>
-        <p class="muted">Bạn bán lẻ 35 hộp Set quà Tết Như Ý giá 398.000đ và 25 kg cà phê Robusta giá 152.000đ/kg trong tháng 1.</p>
-        <div class="ex-row"><span>Quà Tết: 35 × 398.000đ × {t0.direct}%</span><b>{(35 * 398000 * t0.direct / 100).toLocaleString('vi-VN')}đ</b></div>
+        <p class="muted">Bạn bán lẻ 35 hộp Set quà Tết Như Ý giá 420.000đ và 25 kg cà phê Robusta giá 160.000đ/kg trong tháng 1.</p>
+        <div class="ex-row"><span>Quà Tết: 35 × 420.000đ × {t0.direct}%</span><b>{(35 * 420000 * t0.direct / 100).toLocaleString('vi-VN')}đ</b></div>
         <div class="ex-row"><span>Thưởng mốc 30 hộp</span><b>{CTV_BONUS.tet[0].bonus.toLocaleString('vi-VN')}đ</b></div>
-        <div class="ex-row"><span>Cà phê: 25 × 152.000đ × ({t0.direct}% + {CTV_BONUS.coffee[0].pct}%)</span><b>{(25 * 152000 * (t0.direct + CTV_BONUS.coffee[0].pct) / 100).toLocaleString('vi-VN')}đ</b></div>
-        <div class="ex-row total"><span>Tổng trước thuế</span><b>{(35 * 398000 * t0.direct / 100 + CTV_BONUS.tet[0].bonus + 25 * 152000 * (t0.direct + CTV_BONUS.coffee[0].pct) / 100).toLocaleString('vi-VN')}đ</b></div>
+        <div class="ex-row"><span>Cà phê: 25 × 160.000đ × ({t0.direct}% + {CTV_BONUS.coffee[0].pct}%)</span><b>{(25 * 160000 * (t0.direct + CTV_BONUS.coffee[0].pct) / 100).toLocaleString('vi-VN')}đ</b></div>
+        <div class="ex-row total"><span>Tổng trước thuế</span><b>{(35 * 420000 * t0.direct / 100 + CTV_BONUS.tet[0].bonus + 25 * 160000 * (t0.direct + CTV_BONUS.coffee[0].pct) / 100).toLocaleString('vi-VN')}đ</b></div>
         <p class="muted" style="font-size:.85rem;margin:12px 0 0">Hoa hồng tính trên tiền hàng sau giảm giá, không tính phí ship. Ghi nhận khi đơn giao thành công, chuyển sang khả dụng sau {aff.hold_days ?? 7} ngày (thời gian đổi trả). DaLa khấu trừ thuế thu nhập cá nhân theo quy định trước khi chi trả.</p>
       </section>
     </section>
