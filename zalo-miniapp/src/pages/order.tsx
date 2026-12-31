@@ -133,8 +133,8 @@ export default function OrderPage() {
         </p>
       </div>
       <div className="section">
-        <b>Nhận hàng xong, quét QR trên bao bì</b>
-        <div className="muted small">để xem vườn trồng và phiếu kiểm nghiệm của chính lô bạn mua.</div>
+        <b>Cần số lượng lớn?</b>
+        <div className="muted small">Đại lý, doanh nghiệp đặt từ 21 hộp quà Tết hoặc 11 kg cà phê: nhắn DaLa để nhận báo giá sỉ.</div>
       </div>
       <div className="section"><button className="btn ghost block" onClick={() => navigate('/', { replace: true })}>Tiếp tục mua sắm</button></div>
     </Page>

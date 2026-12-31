@@ -270,13 +270,13 @@ export async function setOrderStatus(env, order, status, by = 'admin') {
 export async function createCareTasks(env, order) {
   if (!order.customer_id) return;
   const items = await all(env, 'SELECT sku, qty FROM order_items WHERE order_id=?', order.id);
-  const cycle = items.some((i) => i.sku === 'BCX-350' || i.sku === 'COMBO-KHOE') ? 25 : items.some((i) => i.sku.startsWith('COT-1L')) ? 14 : 35;
+  const cycle = items.some((i) => i.sku.startsWith('CF-')) ? 30 : 335; // cà phê: nhắc mua lại sau ~1 tháng; quà Tết: nhắc trước mùa Tết năm sau
   const now = new Date();
   await env.DB.batch([
     stmt(env, 'INSERT OR IGNORE INTO care_tasks (customer_id, order_id, type, title, due_at) VALUES (?,?,?,?,?)', order.customer_id, order.id, 'followup',
-      `Hỏi thăm trải nghiệm đơn ${order.code}, xin đánh giá 5 sao và hướng dẫn quét QR`, nowSql(addDays(now, 3))),
+      `Hỏi thăm trải nghiệm đơn ${order.code}, xin đánh giá 5 sao`, nowSql(addDays(now, 3))),
     stmt(env, 'INSERT OR IGNORE INTO care_tasks (customer_id, order_id, type, title, due_at) VALUES (?,?,?,?,?)', order.customer_id, order.id, 'repurchase',
-      `Nhắc mua lại (đơn ${order.code} sắp dùng hết), gợi ý combo hoặc gói định kỳ`, nowSql(addDays(now, cycle))),
+      `Nhắc mua lại (đơn ${order.code} sắp dùng hết), gợi ý mua theo ký`, nowSql(addDays(now, cycle))),
   ]);
 }
 

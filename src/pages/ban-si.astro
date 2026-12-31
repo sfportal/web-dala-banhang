@@ -1,0 +1,72 @@
+---
+// Bán sỉ, đại lý, quà doanh nghiệp: chỉ nêu ngưỡng số lượng, KHÔNG hiện giá sỉ. Khách gửi yêu cầu, DaLa gọi lại báo giá.
+import { env } from 'cloudflare:workers';
+import Store from '../layouts/Store.astro';
+import { getSettings } from '../lib/db.js';
+import { loadCatalog } from '../lib/catalog.js';
+import { WHOLESALE_FROM } from '../lib/policy.js';
+const [s, cat] = await Promise.all([getSettings(env), loadCatalog(env)]);
+const shop = s.shop || {};
+const tel = (shop.hotline || '').replace(/\s/g, '');
+const q = Astro.url.searchParams;
+const nhom = q.get('nhom') || '';
+const pre = q.get('sp') || '';
+const buyer = { 'doanh-nghiep': 'doanh_nghiep', 'van-phong': 'van_phong', 'quan-dai-ly': 'dai_ly' }[nhom] || '';
+const choices = [
+  ...cat.products.filter((p) => p.line === 'qua').map((p) => [p.sku, `${p.name} (hộp)`]),
+  ['CF-KG', 'Cà phê Robusta rang xay (kg)'],
+];
+const preSku = pre.startsWith('CF-') ? 'CF-KG' : pre || (nhom === 'doanh-nghiep' ? choices[0]?.[0] : nhom ? 'CF-KG' : '');
+const groups = [
+  ['dai_ly', 'Đại lý, nhà phân phối'], ['quan', 'Quán cà phê, nhà hàng'], ['doanh_nghiep', 'Doanh nghiệp đặt quà'], ['van_phong', 'Văn phòng'], ['khac', 'Khác'],
+];
+---
+<Store title="Bán sỉ, đại lý, quà Tết doanh nghiệp | DaLa" description={`Nhận báo giá sỉ cà phê Robusta từ ${WHOLESALE_FROM.coffee_kg} kg và Set quà Tết Như Ý từ ${WHOLESALE_FROM.gift} hộp. Giá theo bậc số lượng, thanh toán ngay hoặc thanh toán sau.`} path="/ban-si" active="wholesale" settings={s}>
+  <section class="section ws-page" style="padding-top:40px">
+    <div class="container">
+      <div class="eyebrow">Bán sỉ · Đại lý · Quà doanh nghiệp</div>
+      <h1 style="font-size:clamp(2rem,4vw,3rem);max-width:22ch">Nhận báo giá sỉ cà phê và quà Tết DaLa</h1>
+      <p class="lead" style="max-width:62ch">Giá sỉ tính theo bậc số lượng trên từng đơn và không niêm yết công khai. Bạn cho DaLa biết cần gì, bao nhiêu, giao ở đâu; DaLa gọi lại báo giá đúng bậc kèm ảnh hàng thật.</p>
+      <div class="tiers-list">
+        <div><b>☕ Cà phê Robusta</b><span class="muted">Mua lẻ trên web đến {WHOLESALE_FROM.coffee_kg - 1} kg mỗi đơn. Từ {WHOLESALE_FROM.coffee_kg} kg trở lên giá giảm dần theo bậc; trên 300 kg báo giá riêng.</span></div>
+        <div><b>🧧 Set quà Tết Như Ý</b><span class="muted">Mua lẻ trên web 1–{WHOLESALE_FROM.gift - 1} hộp. Từ {WHOLESALE_FROM.gift} hộp trở lên giá giảm dần theo bậc; đơn lớn báo giá riêng.</span></div>
+        <div><b>🧾 Thanh toán, hoá đơn</b><span class="muted">Thanh toán ngay hoặc thanh toán sau theo thoả thuận. Phí vận chuyển và hoá đơn báo theo từng đơn.</span></div>
+      </div>
+    </div>
+    <div class="container checkout" style="padding:0;margin-top:26px">
+      <div class="panel">
+        <h2>Gửi yêu cầu báo giá</h2>
+        <form id="qf">
+          <div class="row2"><div class="field"><label>Họ tên</label><input name="name" required autocomplete="name" /></div><div class="field"><label>Số điện thoại, Zalo</label><input name="phone" inputmode="tel" required autocomplete="tel" /></div></div>
+          <div class="row2">
+            <div class="field"><label>Bạn là</label><select name="buyer_type">{groups.map(([k, l]) => <option value={k} selected={k === buyer}>{l}</option>)}</select></div>
+            <div class="field"><label>Tên đơn vị (nếu có)</label><input name="company" autocomplete="organization" /></div>
+          </div>
+          <div id="qi">
+            {[0, 1].map((i) => (
+              <div class="qi">
+                <div class="field"><label>{i ? 'Thêm sản phẩm (không bắt buộc)' : 'Sản phẩm'}</label><select name={`p${i}`}><option value="">{i ? '–' : 'Chọn sản phẩm'}</option>{choices.map(([k, l]) => <option value={k} selected={!i && k === preSku}>{l}</option>)}</select></div>
+                <div class="field"><label>Số lượng</label><input name={`q${i}`} type="number" min="1" inputmode="numeric" placeholder={i ? '' : 'VD: 50'} /></div>
+              </div>
+            ))}
+          </div>
+          <div class="row2"><div class="field"><label>Ngày cần nhận</label><input name="need_date" type="date" /></div><div class="field"><label>Thanh toán</label><select name="pay"><option value="now">Thanh toán ngay</option><option value="later">Thanh toán sau (theo thoả thuận)</option></select></div></div>
+          <div class="field"><label>Giao tới (tỉnh, thành; nhiều địa chỉ thì ghi rõ)</label><input name="deliver_to" /></div>
+          <label class="check-row"><input type="checkbox" name="invoice" value="1" /> Cần xuất hoá đơn</label>
+          <div class="field"><label>Ghi chú</label><textarea name="note" rows="3" placeholder="VD: in thiệp tên công ty, giao 3 chi nhánh trước 20/1"></textarea></div>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true" />
+          <button class="btn sun">Gửi yêu cầu báo giá</button>
+          <p class="muted" style="font-size:.85rem;margin-top:10px">DaLa chỉ dùng số điện thoại để gọi lại báo giá cho yêu cầu này.</p>
+        </form>
+      </div>
+      <aside class="panel">
+        <h2>Cần nhanh hơn?</h2>
+        {shop.hotline && <p>Gọi hoặc nhắn Zalo: <a href={`tel:${tel}`}><b>{shop.hotline}</b></a></p>}
+        {shop.email && <p>Email: <a href={`mailto:${shop.email}`}>{shop.email}</a></p>}
+        {shop.address && <p>{shop.address}</p>}
+        <div class="note-box">Muốn bán lại cho người quen mà không ôm hàng? Đăng ký <a href="/ctv">cộng tác viên</a> để nhận hoa hồng trên đơn lẻ.</div>
+      </aside>
+    </div>
+  </section>
+  <script is:inline slot="scripts" set:html={`document.getElementById('qf').onsubmit=async function(e){e.preventDefault();var f=this,b=f.querySelector('button');var d=Object.fromEntries(new FormData(f));var L={${choices.map(([k, l]) => JSON.stringify(k) + ':' + JSON.stringify(l)).join(',')}};d.items=[0,1].map(function(i){return{product:L[d['p'+i]]||'',qty:+d['q'+i]||0}}).filter(function(i){return i.product&&i.qty>0});if(!d.items.length){dalaToast('Vui lòng chọn sản phẩm và số lượng',true);return}d.invoice=!!d.invoice;b.disabled=true;try{var r=await fetch('/api/quote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});var j=await r.json();if(r.ok){f.innerHTML='<div class="success"><div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></div><h2>Đã nhận yêu cầu báo giá!</h2><p class="muted">DaLa sẽ gọi lại trong giờ làm việc để báo giá đúng bậc số lượng.</p></div>';window.dalaTrack&&dalaTrack('quote')}else dalaToast(j.error||'Lỗi',true)}catch(x){dalaToast('Mất kết nối, thử lại',true)}b.disabled=false}`}></script>
+</Store>

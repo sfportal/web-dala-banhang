@@ -3,6 +3,14 @@
 Mỗi lần gộp vào `main`, website tự deploy. Khi tăng `version` trong `package.json` và thêm mục tương ứng ở đây, lần deploy đó tự tạo bản phát hành `v<phiên bản>` trên GitHub.
 Quy ước: tính năng mới tăng số giữa (1.4.0 → 1.5.0), sửa lỗi tăng số cuối (1.5.0 → 1.5.1).
 
+## 1.11.0 – 31/12/2026
+- Sản phẩm thật: Cà phê Robusta rang xay túi 250 g, gói 1 kg và Set quà Tết Như Ý 2027, kèm ảnh thật, câu chuyện, cách pha, SEO. Xoá toàn bộ dữ liệu thử (đơn, khách, CTV, hoa hồng, sản phẩm cũ, bài viết, lô, Flash Sale, mã giảm giá…); bản sao lưu nằm trong các bảng `bak20261231_*`.
+- Bán lẻ có giới hạn mỗi đơn (20 hộp quà Tết, 10 kg cà phê); vượt mức thì giỏ hàng tự giảm và mời gửi yêu cầu báo giá sỉ.
+- Trang `/ban-si` và API `POST /api/quote`: khách sỉ, đại lý, doanh nghiệp gửi yêu cầu báo giá; giá sỉ không hiện trên web, API hay tài liệu.
+- Trang chủ, câu chuyện mới: chuỗi cảnh chuyển động từ ảnh thật, hoặc nhúng video YouTube/MP4 đặt trong Cài đặt → Cửa hàng.
+- Chính sách CTV mới: hoa hồng trực tiếp 10%, thưởng mùa Tết và thưởng cà phê theo tháng; hoa hồng giới thiệu CTV 3% chờ DaLa xác nhận.
+- Thông tin liên hệ DaLa: 0905 355 257, htxdala@gmail.com, thôn Hoà Thắng, xã Ea Knuếc, tỉnh Đắk Lắk.
+
 ## 1.10.1 – 27/11/2026
 - Bản test của Zalo Mini App (build với `VITE_TEST_PHONE=1`) đăng nhập bằng số điện thoại mẫu 0999999999 khi chưa lấy được số Zalo thật, để thử tài khoản, cộng tác viên và điền sẵn thông tin.
 

@@ -5,25 +5,32 @@ import { getSettings } from '../lib/db.js';
 const s = await getSettings(env);
 const free = s.shipping?.free_threshold || 0;
 const aff = s.affiliate || {};
+import { CTV_BONUS, WHOLESALE_FROM } from '../lib/policy.js';
+const t0 = (aff.tiers || [])[0] || { direct: 10, l1: 0 };
+const pend = !t0.l1 && aff.indirect_pending_pct ? aff.indirect_pending_pct : 0;
 const selfText = { none: 'Đơn đặt bằng số điện thoại của chính cộng tác viên không tính hoa hồng trực tiếp cho người đó; người giới thiệu của họ nhận hoa hồng như đơn khách thường.',
   legacy: 'Đơn đặt bằng số điện thoại của chính cộng tác viên vẫn được giảm giá mã cộng tác viên và tính hoa hồng như đơn bán.' }[aff.self_purchase]
   || 'Đơn đặt bằng số điện thoại của chính cộng tác viên được tính hoa hồng trực tiếp và doanh số xét hạng, nhưng không áp dụng thêm giảm giá mã cộng tác viên.';
 ---
-<Store title="Chính sách mua hàng DaLa: giao hàng, đổi trả, thanh toán, bảo mật" description="Chính sách giao hàng toàn quốc qua Goship, đổi trả 7 ngày, thanh toán QR hoặc COD và bảo mật thông tin khách hàng của DaLa." path="/chinh-sach" settings={s}>
+<Store title="Chính sách mua hàng DaLa: giao hàng, đổi trả, thanh toán, bảo mật" description="Chính sách bán lẻ, bán sỉ, giao hàng toàn quốc, đổi trả 7 ngày, thanh toán QR hoặc COD, cộng tác viên và bảo mật thông tin khách hàng của DaLa." path="/chinh-sach" settings={s}>
   <section class="section" style="padding-top:40px"><div class="container prose">
     <h1 style="font-size:2.4rem">Chính sách mua hàng</h1>
     <h2 id="giao-hang" style="font-size:1.5rem;margin-top:30px">Giao hàng</h2>
     <p>DaLa giao hàng toàn quốc qua các hãng vận chuyển kết nối với Goship (GHN, GHTK, Viettel Post, J&T, Best Express…). Phí giao hàng được tính tự động ở bước thanh toán theo địa chỉ nhận, khối lượng và kích thước kiện hàng; khách chọn hãng và thời gian giao phù hợp.</p>
-    <p>Hàng dễ vỡ (chai cốt chanh leo, hộp quà, chanh leo sấy giòn, trái tươi) được đóng gói chống sốc, có phụ phí đóng gói nhỏ và ghi chú "hàng dễ vỡ" cho hãng vận chuyển.{free ? ` Đơn từ ${free.toLocaleString('vi-VN')}đ được miễn phí giao hàng.` : ''}</p>
+    <p>Hộp quà Tết được đóng gói chống sốc và ghi chú "hàng dễ vỡ" cho hãng vận chuyển. Đơn sỉ, giao nhiều địa chỉ: phí vận chuyển báo theo từng đơn.{free ? ` Đơn từ ${free.toLocaleString('vi-VN')}đ được miễn phí giao hàng.` : ''}</p>
     <h2 id="doi-tra" style="font-size:1.5rem;margin-top:30px">Đổi trả</h2>
-    <p>Đổi mới hoặc hoàn tiền trong 7 ngày nếu sản phẩm bị lỗi do sản xuất, hư hỏng khi vận chuyển, sai sản phẩm. Vui lòng quay video khi mở hàng và gửi qua trang <a href="/lien-he?chu-de=doi-tra">Liên hệ</a> kèm mã đơn. Trái tươi được hỗ trợ trong 48 giờ kể từ khi nhận.</p>
+    <p>Đổi mới hoặc hoàn tiền trong 7 ngày nếu sản phẩm bị lỗi do sản xuất, hư hỏng khi vận chuyển, sai sản phẩm. Vui lòng quay video khi mở hàng và gửi qua trang <a href="/lien-he?chu-de=doi-tra">Liên hệ</a> kèm mã đơn.</p>
+    <h2 id="ban-le-ban-si" style="font-size:1.5rem;margin-top:30px">Bán lẻ và bán sỉ</h2>
+    <p><b>Bán lẻ.</b> Giá trên website là giá bán lẻ. Mỗi đơn lẻ mua tối đa {WHOLESALE_FROM.gift - 1} hộp Set quà Tết và {WHOLESALE_FROM.coffee_kg - 1} kg cà phê; giỏ hàng tự giảm về mức này nếu vượt.</p>
+    <p><b>Bán sỉ.</b> Từ {WHOLESALE_FROM.gift} hộp quà Tết hoặc {WHOLESALE_FROM.coffee_kg} kg cà phê, giá giảm theo bậc số lượng trên từng đơn. Giá sỉ không niêm yết công khai: khách gửi yêu cầu ở trang <a href="/ban-si">Bán sỉ</a> hoặc gọi hotline, DaLa báo giá riêng kèm ảnh hàng thật. Thanh toán ngay hoặc thanh toán sau theo thoả thuận.</p>
     <h2 id="thanh-toan" style="font-size:1.5rem;margin-top:30px">Thanh toán</h2>
     <p>Chuyển khoản qua mã VietQR: hệ thống nhận biến động số dư qua SePay và xác nhận đơn tự động. Đơn chưa thanh toán sẽ tự huỷ sau thời gian giữ chỗ để hoàn lại suất Flash Sale cho khách khác. Hoặc trả tiền mặt khi nhận hàng (COD).</p>
     <h2 id="ctv" style="font-size:1.5rem;margin-top:30px">Chính sách cộng tác viên</h2>
     <p><b>Đăng ký.</b> Cộng tác viên là cá nhân đủ 18 tuổi, có tài khoản khách hàng DaLa bằng số điện thoại và hoàn tất hồ sơ gồm họ tên theo CCCD, ngày sinh, số CCCD, địa chỉ, tài khoản ngân hàng đứng tên mình và mã số thuế cá nhân. DaLa có thể yêu cầu xác thực số điện thoại bằng mã OTP qua Zalo hoặc SMS.</p>
-    <p><b>Hoa hồng.</b> Hoa hồng được ghi nhận khi khách mua qua link hoặc mã của cộng tác viên (link có hiệu lực {aff.cookie_days || 30} ngày; khách đã mua sẽ gắn với cộng tác viên cho các đơn sau). Hoa hồng tính trên tiền hàng sau giảm giá, không tính phí giao hàng, gồm hoa hồng trực tiếp và hoa hồng gián tiếp từ đội nhóm theo hạng. Hoa hồng chuyển sang khả dụng sau {aff.hold_days ?? 7} ngày kể từ khi đơn hoàn tất và bị huỷ nếu đơn bị huỷ hoặc hoàn hàng.</p>
+    <p><b>Hoa hồng.</b> Hoa hồng được ghi nhận khi khách mua qua link hoặc mã của cộng tác viên (link có hiệu lực {aff.cookie_days || 30} ngày; khách đã mua sẽ gắn với cộng tác viên cho các đơn sau). Hoa hồng tính trên tiền hàng sau giảm giá, không tính phí giao hàng, hiện là {t0.direct}% trên đơn bán lẻ. {t0.l1 ? `Hoa hồng giới thiệu thêm cộng tác viên ${t0.l1}%, chỉ một tầng.` : pend ? `Hoa hồng giới thiệu thêm cộng tác viên (${pend}%, chỉ một tầng) chưa áp dụng và chỉ áp dụng khi DaLa thông báo xác nhận.` : ''} Đơn sỉ do DaLa báo giá riêng không tính hoa hồng cộng tác viên, trừ khi DaLa xác nhận khác. Hoa hồng chuyển sang khả dụng sau {aff.hold_days ?? 7} ngày kể từ khi đơn hoàn tất và bị huỷ nếu đơn bị huỷ hoặc hoàn hàng.</p>
+    <p><b>Thưởng.</b> Mùa Tết ({CTV_BONUS.tet_period}): bán lẻ cộng dồn {CTV_BONUS.tet.map((m) => `${m.from} hộp thưởng ${m.bonus.toLocaleString('vi-VN')}đ`).join(', ')}. Cà phê theo tháng: {CTV_BONUS.coffee.map((m) => `từ ${m.from} kg cộng ${m.pct}%`).join(', ')} trên doanh số cà phê bán lẻ trực tiếp. Thưởng do DaLa đối soát và chi kèm bảng kê.</p>
     <p><b>Chi trả và thuế.</b> Rút tối thiểu {(aff.min_withdraw || 0).toLocaleString('vi-VN')}đ, chi trả {aff.payout_days || 'định kỳ'} về tài khoản ngân hàng đứng tên cộng tác viên. DaLa khấu trừ và nộp thay thuế thu nhập cá nhân trên hoa hồng theo quy định hiện hành trước khi chi trả, và cung cấp chứng từ khấu trừ khi cộng tác viên yêu cầu.</p>
-    <p><b>Quy tắc bán hàng.</b> Không quảng cáo sản phẩm có tác dụng chữa bệnh hay thay thế thuốc; không tự ý giảm giá dưới giá niêm yết; không spam, không mạo danh DaLa hay sử dụng thương hiệu DaLa cho trang bán hàng riêng khi chưa được đồng ý.</p>
+    <p><b>Quy tắc bán hàng.</b> Không quảng cáo sai công dụng sản phẩm; không tự ý giảm giá dưới giá niêm yết; không spam, không mạo danh DaLa hay sử dụng thương hiệu DaLa cho trang bán hàng riêng khi chưa được đồng ý.</p>
     <p><b>Tạm khoá và huỷ hoa hồng.</b> DaLa có quyền tạm khoá tài khoản và huỷ hoa hồng phát sinh từ đơn ảo, thông tin hồ sơ sai sự thật hoặc vi phạm các quy tắc trên.</p>
     <p><b>Cộng tác viên tự mua.</b> {selfText}</p>
     <p><b>Bảo mật hồ sơ.</b> Số CCCD, mã số thuế và tài khoản ngân hàng chỉ dùng để chi trả hoa hồng và thực hiện nghĩa vụ thuế; không chia sẻ cho bên thứ ba ngoài cơ quan thuế và ngân hàng.</p>

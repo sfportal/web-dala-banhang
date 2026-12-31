@@ -108,7 +108,7 @@
 
     const t = me.tier || {}; const next = d.next_tier;
     const pct = next ? Math.min(100, Math.round((d.month.sales / next.min_sales) * 100)) : 100;
-    $('#tierBox').innerHTML = `<div class="tier-prog"><div><b>Hạng ${esc(t.name)}</b>: trực tiếp ${t.direct}% · gián tiếp 1 ${t.l1}% · gián tiếp 2 ${t.l2}%</div>
+    $('#tierBox').innerHTML = `<div class="tier-prog"><div><b>Hạng ${esc(t.name)}</b>: trực tiếp ${t.direct}%${t.l1 ? ` · giới thiệu CTV ${t.l1}%` : ''}${t.l2 ? ` · tầng 2 ${t.l2}%` : ''}</div>
       <div class="muted">${next ? `Còn ${vnd(Math.max(0, next.min_sales - d.month.sales))} doanh số tháng này để lên <b>${esc(next.name)}</b> (${next.direct}%)` : 'Bạn đang ở hạng cao nhất'}</div></div>
       <div class="bar"><i style="width:0" data-w="${pct}%"></i></div>`;
     requestAnimationFrame(() => setTimeout(() => { const i = $('#tierBox .bar i'); if (i) i.style.width = i.dataset.w; }, 60));
@@ -134,7 +134,7 @@
   async function loadTeam() {
     if (teamLoaded) return; teamLoaded = true;
     const t = await api('/team');
-    if (!t.f1.length) { $('#team').innerHTML = `<div class="empty-box"><b>Chưa có thành viên</b><p class="muted">Mời bạn bè làm CTV bằng link mời. Bạn nhận ${esc(data.me.tier.l1)}% trên đơn của người bạn mời và ${esc(data.me.tier.l2)}% trên đơn của người họ mời.</p></div>`; return; }
+    if (!t.f1.length) { $('#team').innerHTML = `<div class="empty-box"><b>Chưa có thành viên</b><p class="muted">Mời bạn bè làm CTV bằng link mời. ${data.me.tier.l1 ? `Bạn nhận ${esc(data.me.tier.l1)}% trên đơn lẻ của người bạn mời.` : 'Hoa hồng giới thiệu CTV sẽ áp dụng khi DaLa xác nhận.'}</p></div>`; return; }
     $('#team').innerHTML = `<div class="tree"><div class="node me"><b>${esc(data.me.name)}</b><small>Bạn · ${esc(data.me.code)}</small></div><ul>${t.f1.map((a) => {
       const kids = t.f2.filter((x) => x.parent_id === a.id);
       return `<li><div class="node"><b>${esc(a.name)}</b><small>F1 · ${esc(a.tier_name)} · ${esc(a.code)}</small><small>Doanh số tháng: ${vnd(a.month_sales)}</small></div>${kids.length ? `<ul>${kids.map((k) => `<li><div class="node f2"><b>${esc(k.name)}</b><small>F2 · ${esc(k.tier_name)}</small></div></li>`).join('')}</ul>` : ''}</li>`;
@@ -145,18 +145,15 @@
     try {
       const r = await fetch('/api/catalog'); const cat = await r.json();
       const code = data.me.code;
-      const picks = cat.products.filter((p) => ['BCX-350', 'CLTH-100', 'COT-250', 'COMBO-KHOE', 'COMBO-THU', 'QUA-TET'].includes(p.sku));
       const cap = {
-        'BCX-350': 'Bữa sáng no lâu mà không ngán: 1 thìa bột chuối xanh DaLa pha sữa hoặc sinh tố. Chuối xanh Đắk Lắk, không đường thêm, quét QR thấy vườn.',
-        'CLTH-100': 'Chanh leo sấy thăng hoa giòn tan, chua ngọt tự nhiên, không đường. Ăn vặt văn phòng hay pha trà đều ngon.',
-        'COT-250': 'Cốt chanh leo 100%, không đường: pha nước, làm trà, làm bánh. Một chai ~ 15 ly.',
-        'COMBO-KHOE': 'Combo khỏe mỗi ngày: bột chuối xanh + chanh leo sấy + khoai lang sấy dẻo. Mua combo lợi hơn mua lẻ.',
-        'COMBO-THU': 'Lần đầu biết DaLa? Combo dùng thử đủ 3 vị, giá dễ thử.',
-        'QUA-TET': 'Quà Tết có câu chuyện: hộp quà nắng cao nguyên, mỗi gói có QR truy xuất vườn trồng.',
+        'SET-TET-NHUY': 'Tết này biếu gì cho trọn? Set quà Tết Như Ý DaLa: mật ong An Khang, hạt điều May Mắn, hạt macca Mỹ Mãn, cà phê Robusta và táo trong hộp mây tre. Mỗi món, một lời chúc.',
+        'CF-ROB-250': 'Cà phê Robusta Tây Nguyên – Đắk Lắk rang xay nguyên chất, túi 250 g. Pha phin đậm vị cho buổi sáng.',
+        'CF-ROB-1KG': 'Uống cà phê mỗi ngày? Mua theo ký cho lợi: 1 kg Robusta rang xay (4 túi 250 g).',
       };
+      const picks = cat.products.filter((p) => cap[p.sku]);
       $('#kit').innerHTML = picks.map((p) => {
         const link = `${origin}/san-pham/${p.slug}?ref=${code}`;
-        const txt = `${cap[p.sku] || p.short_desc}\n👉 Giá ${vnd(p.effective_price)}. Nhập mã ${code} giảm thêm. Đặt tại: ${link}`;
+        const txt = `${cap[p.sku] || p.short_desc}\n👉 Giá ${vnd(p.effective_price)}. Nhập mã ${code} khi đặt. Đặt tại: ${link}`;
         return `<div class="kit"><img src="${esc(p.image_bg || p.image)}" alt="" loading="lazy"><div><b>${esc(p.name)} ${esc(p.subtitle || '')}</b><textarea readonly rows="5">${esc(txt)}</textarea>
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-kit-copy>Chép nội dung</button><a class="btn sm ghost" href="${esc(p.image_bg || p.image)}" download>Tải ảnh</a></div></div></div>`;
       }).join('');

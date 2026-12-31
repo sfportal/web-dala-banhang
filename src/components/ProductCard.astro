@@ -1,12 +1,12 @@
 ---
 // Thẻ sản phẩm: giá Flash Sale, tiết kiệm, thanh suất còn lại, nút thêm giỏ (bay vào giỏ)
 const { p, delay = 0, light = false } = Astro.props;
-const full = p.line === 'qua';
+const full = false;
 const vnd = (n) => Number(n || 0).toLocaleString('vi-VN') + 'đ';
 const flashPct = p.flash && p.flash.quota ? Math.min(100, Math.round((p.flash.sold / p.flash.quota) * 100)) : 0;
 const tags = [];
 if (p.flash) tags.push(['⚡ Flash', 'red']);
-else if (p.badges?.[0]) tags.push([p.badges[0], p.kind === 'trial' ? 'green' : p.line === 'chanhleo' ? 'purple' : '']);
+else if (p.badges?.[0]) tags.push([p.badges[0], p.kind === 'trial' ? 'green' : p.line === 'qua' ? 'red' : '']);
 ---
 <a href={`/san-pham/${p.slug}`} class="card" data-reveal style={`--d:${delay}s`} data-product={p.id}>
   <div class:list={['media', `l-${p.line}`, { full }]}>
