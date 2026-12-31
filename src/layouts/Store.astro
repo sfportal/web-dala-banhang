@@ -17,7 +17,9 @@ const img = (p.image || seo.og_image || '/assets/img/og.jpg');
 const ogImg = img.startsWith('http') ? img : site + img;
 const flash = await activeFlash(env);
 const org = { '@context': 'https://schema.org', '@type': 'Organization', name: shop.legal_name || 'HTX DaLa', alternateName: 'DaLa', url: site, logo: site + '/assets/img/logo.png',
-  slogan: shop.slogan, address: { '@type': 'PostalAddress', addressLocality: shop.address, addressCountry: 'VN' }, ...(shop.hotline ? { telephone: shop.hotline } : {}) };
+  slogan: shop.slogan, address: { '@type': 'PostalAddress', streetAddress: shop.address, addressRegion: 'Đắk Lắk', addressCountry: 'VN' }, ...(shop.hotline ? { telephone: shop.hotline } : {}), ...(shop.email ? { email: shop.email } : {}),
+  ...(shop.hotline ? { contactPoint: [{ '@type': 'ContactPoint', telephone: shop.hotline, contactType: 'sales', areaServed: 'VN', availableLanguage: 'vi' }] } : {}),
+  sameAs: [shop.facebook, shop.zalo_oa, shop.tiktok_shop, shop.shopee_shop].filter((x) => /^https?:/.test(x || '')) };
 const jsonld = [org, ...(p.jsonld || [])];
 const free = s.shipping?.free_threshold || 0;
 const nav = [['/san-pham', 'Sản phẩm', 'products'], ['/san-pham?loai=qua', 'Quà Tết', 'combo'], ['/flash-sale', 'Flash Sale', 'flash'], ['/cau-chuyen', 'Câu chuyện', 'story'], ['/ban-si', 'Bán sỉ · Đại lý', 'wholesale'], ['/ctv', 'Cộng tác viên', 'ctv']];

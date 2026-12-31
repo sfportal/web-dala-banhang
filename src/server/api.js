@@ -167,6 +167,7 @@ async function publicApi(request, env, url, p, m, ctx) {
     const items = (Array.isArray(b.items) ? b.items : []).slice(0, 10)
       .map((i) => ({ product: String(i.product || '').slice(0, 80), qty: Math.max(0, Math.floor(Number(i.qty) || 0)) })).filter((i) => i.product && i.qty > 0);
     if (!items.length) throw new HttpError(400, 'Vui lòng chọn sản phẩm và số lượng');
+    await ticketLimit(env, phone);
     const T = { dai_ly: 'Đại lý, nhà phân phối', quan: 'Quán cà phê, nhà hàng', doanh_nghiep: 'Doanh nghiệp đặt quà', van_phong: 'Văn phòng', khac: 'Khác' };
     const line = (k, v) => (v ? `${k}: ${String(v).slice(0, 300)}\n` : '');
     const msg = 'YÊU CẦU BÁO GIÁ SỈ\n'
@@ -186,6 +187,7 @@ async function publicApi(request, env, url, p, m, ctx) {
     const phone = normPhone(b.phone);
     if (!validPhone(phone)) throw new HttpError(400, 'Số điện thoại chưa đúng');
     if (String(b.message || '').trim().length < 3) throw new HttpError(400, 'Vui lòng nhập nội dung');
+    await ticketLimit(env, phone);
     const c = await first(env, 'SELECT id FROM customers WHERE phone=?', phone);
     const topic = ['tu-van', 'khieu-nai', 'doi-tra', 'b2b', 'ctv', 'khac'].includes(b.topic) ? b.topic : 'tu-van';
     await run(env, 'INSERT INTO tickets (customer_id, name, phone, email, topic, message, order_code, channel, priority) VALUES (?,?,?,?,?,?,?,?,?)',
@@ -1002,4 +1004,10 @@ async function seoAudit(env, url) {
   ];
   const score = Math.round(100 * (items.filter((i) => !i.issues.length).length + global.filter((g) => g.ok).length) / (items.length + global.length));
   return { score, global, items };
+}
+
+// Chống spam form công khai: tối đa 3 phiếu mỗi số điện thoại trong 10 phút
+async function ticketLimit(env, phone) {
+  const r = await first(env, "SELECT COUNT(*) n FROM tickets WHERE phone=? AND created_at > datetime('now','-10 minutes')", phone);
+  if ((r?.n || 0) >= 3) throw new HttpError(429, 'Bạn vừa gửi nhiều yêu cầu, vui lòng thử lại sau ít phút hoặc gọi hotline');
 }
