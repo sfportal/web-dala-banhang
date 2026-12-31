@@ -9,7 +9,8 @@ import { LINE_LABEL } from '../../lib/content.js';
 const { slug } = Astro.params;
 const [cat, s] = await Promise.all([loadCatalog(env), getSettings(env)]);
 const p = cat.products.find((x) => x.slug === slug);
-if (!p) return Astro.redirect('/san-pham', 302);
+const MOVED = { 'ca-phe-robusta-rang-xay-250g': 'ca-phe-robusta-dala-250g' }; // đường dẫn cũ → mới
+if (!p) return Astro.redirect(MOVED[slug] ? `/san-pham/${MOVED[slug]}` : '/san-pham', MOVED[slug] ? 301 : 302);
 const site = (env.SITE_URL || Astro.url.origin).replace(/\/$/, '');
 const vnd = (n) => Number(n || 0).toLocaleString('vi-VN') + 'đ';
 const full = false;

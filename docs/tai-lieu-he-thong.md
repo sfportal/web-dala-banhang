@@ -6,7 +6,7 @@ Tài liệu này mô tả đầy đủ tính năng của website DaLa và trang 
 
 - **Thương hiệu**: DaLa, thuộc HTX Nông nghiệp Công nghệ cao DaLa. Khẩu hiệu: "Từ đại ngàn Tây Nguyên".
 - **Liên hệ**: hotline, Zalo 0905 355 257; email htxdala@gmail.com; địa chỉ thôn Hoà Thắng, xã Ea Knuếc, tỉnh Đắk Lắk.
-- **Sản phẩm** (từ 01/2027): (1) **Cà phê Robusta rang xay** Tây Nguyên – Đắk Lắk, rang xay nguyên chất, túi 250 g; bán theo túi hoặc gói 1 kg (4 túi). (2) **Set quà Tết Như Ý 2027**: hộp mây tre gồm mật ong (An Khang), hạt điều (May Mắn), hạt macca (Mỹ Mãn), cà phê Robusta 250 g và táo. Dung tích, khối lượng từng món trong hộp quà đang được cập nhật.
+- **Sản phẩm** (từ 01/2027): (1) **Cà phê Robusta DaLa** Tây Nguyên – Đắk Lắk, túi 250 g; bán theo túi hoặc gói 1 kg (4 túi). (2) **Set quà Tết Như Ý 2027**: hộp mây tre gồm mật ong (An Khang), hạt điều (May Mắn), hạt macca (Mỹ Mãn), cà phê Robusta 250 g và táo. Dung tích, khối lượng từng món trong hộp quà đang được cập nhật.
 - **Bán lẻ và bán sỉ**: giá trên website là giá bán lẻ. Mỗi đơn lẻ tối đa 20 hộp quà Tết và 10 kg cà phê. Từ 21 hộp hoặc 11 kg là đơn sỉ: giá sỉ theo bậc số lượng, **không công khai**, khách gửi yêu cầu ở `/ban-si` để DaLa gọi lại báo giá.
 - **Kênh bán**: website, cộng tác viên (CTV), đại lý và khách sỉ, TikTok Shop, Shopee, Zalo Mini App. Mọi đơn đều quản lý tập trung trong trang quản trị.
 - **Công nghệ**: Astro 7 (render phía máy chủ) chạy trên Cloudflare Workers, cơ sở dữ liệu Cloudflare D1 (SQLite). Không có máy chủ riêng.
@@ -279,7 +279,7 @@ Các API quản trị (`/api/admin/*`), tài khoản khách (`/api/account/*`) v
 - Khiếu nại, đổi trả: dẫn tới `/lien-he`. Đăng ký CTV: `/ctv`.
 - Khách hỏi giá sỉ, đại lý, quà doanh nghiệp, hoặc muốn mua quá 20 hộp quà Tết hay quá 10 kg cà phê: **không nêu con số giá sỉ**, nói giá sỉ giảm theo bậc số lượng và dẫn khách tới `/ban-si` (hoặc gọi 0905 355 257) để DaLa báo giá.
 - Hoa hồng giới thiệu thêm CTV chưa áp dụng; đừng hứa với khách.
-- Không nói sản phẩm có tác dụng chữa bệnh. Không nói DaLa tự sản xuất cà phê khi chưa có xác nhận; nói "cà phê Robusta Tây Nguyên – Đắk Lắk, rang xay nguyên chất, mang thương hiệu DaLa".
+- Không nói sản phẩm có tác dụng chữa bệnh. Không nói DaLa tự sản xuất cà phê khi chưa có xác nhận; nói "cà phê Robusta Tây Nguyên – Đắk Lắk mang thương hiệu DaLa". Không gọi là "rang xay", "nguyên chất", "rang mộc", "100% Robusta"; không mô tả công thức phối trộn hay tẩm vị. Khách hỏi thành phần: xem trên bao bì hoặc gọi hotline.
 - Chưa có thông tin VAT, phí vận chuyển cố định hay hạn chót đặt quà Tết: nói DaLa sẽ báo theo từng đơn.
 - Không hỏi hay lưu số CCCD, mã số thuế, mật khẩu, mã OTP của khách trong cuộc trò chuyện.
 

@@ -3,6 +3,9 @@
 Mỗi lần gộp vào `main`, website tự deploy. Khi tăng `version` trong `package.json` và thêm mục tương ứng ở đây, lần deploy đó tự tạo bản phát hành `v<phiên bản>` trên GitHub.
 Quy ước: tính năng mới tăng số giữa (1.4.0 → 1.5.0), sửa lỗi tăng số cuối (1.5.0 → 1.5.1).
 
+## 1.11.2 – 31/12/2026
+- Cà phê: bỏ cách gọi "rang xay", "nguyên chất" trên toàn website, SEO, llms.txt, bộ nội dung CTV và tài liệu; sản phẩm đổi tên thành "Cà phê Robusta DaLa", đường dẫn mới `/san-pham/ca-phe-robusta-dala-250g` (đường dẫn cũ tự chuyển hướng).
+
 ## 1.11.1 – 31/12/2026
 - SEO: đường dẫn chuẩn (canonical), sitemap, robots, ảnh chia sẻ trỏ đúng tên miền đang chạy thay vì dala.vn (chưa hoạt động); sitemap thêm trang Bán sỉ, lọc Cà phê, Quà Tết.
 - Thêm `/llms.txt` tóm tắt sản phẩm, giá lẻ, chính sách cho trợ lý AI; dữ liệu Organization có email, liên hệ; Product có chính sách đổi trả.

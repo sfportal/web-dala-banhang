@@ -153,7 +153,7 @@
     if ((q.errors || []).some((e) => /báo giá sỉ/.test(e))) html += `<a class="btn sm block" href="/ban-si" style="margin:6px 0 10px">Gửi yêu cầu báo giá sỉ</a>`;
     // gợi ý mua kèm một túi cà phê khi giỏ chưa có cà phê
     if (!cart.items.some((i) => i.sku.startsWith('CF-'))) {
-      html += `<div class="upsell"><img src="/assets/img/cafe-robusta-250-sm.webp" alt=""><div><b style="font-size:.9rem">Thêm cà phê Robusta 250 g</b><div class="s muted" style="font-size:.8rem">Rang xay nguyên chất · Tây Nguyên – Đắk Lắk</div></div><button class="btn sm" data-add="CF-ROB-250" data-img="/assets/img/cafe-robusta-250-sm.webp">+ Thêm</button></div>`;
+      html += `<div class="upsell"><img src="/assets/img/cafe-robusta-250-sm.webp" alt=""><div><b style="font-size:.9rem">Thêm cà phê Robusta 250 g</b><div class="s muted" style="font-size:.8rem">Túi 250 g · Tây Nguyên – Đắk Lắk</div></div><button class="btn sm" data-add="CF-ROB-250" data-img="/assets/img/cafe-robusta-250-sm.webp">+ Thêm</button></div>`;
     }
     body.innerHTML = html;
     foot.innerHTML = `<div class="sum-row"><span>Tạm tính</span><b>${vnd(q.subtotal)}</b></div>
