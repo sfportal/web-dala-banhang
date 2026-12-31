@@ -23,7 +23,9 @@ const ld = {
   brand: { '@type': 'Brand', name: 'DaLa' }, category: LINE_LABEL[p.line],
   offers: { '@type': 'Offer', url: `${site}/san-pham/${p.slug}`, priceCurrency: 'VND', price: p.effective_price, availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
     itemCondition: 'https://schema.org/NewCondition', ...(p.flash ? { priceValidUntil: p.flash.ends_at.slice(0, 10) } : {}),
-    shippingDetails: { '@type': 'OfferShippingDetails', shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'VN' } } },
+    shippingDetails: { '@type': 'OfferShippingDetails', shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'VN' } },
+    hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: 'VN', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 7, returnMethod: 'https://schema.org/ReturnByMail', returnFees: 'https://schema.org/FreeReturn' },
+    seller: { '@type': 'Organization', name: 'DaLa' } },
 };
 const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
   { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: site + '/' }, { '@type': 'ListItem', position: 2, name: 'Sản phẩm', item: site + '/san-pham' },

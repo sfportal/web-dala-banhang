@@ -9,5 +9,5 @@
   ],
   "services": [{ "binding": "THUCHI", "service": "sepay-thuchi" }],
   "triggers": { "crons": ["*/5 * * * *"] },
-  "vars": { "SITE_URL": "https://dala.vn" }
+  "vars": { "SITE_URL": "https://dala-shop.sfportal.workers.dev" }
 }

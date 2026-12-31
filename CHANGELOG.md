@@ -3,6 +3,12 @@
 Mỗi lần gộp vào `main`, website tự deploy. Khi tăng `version` trong `package.json` và thêm mục tương ứng ở đây, lần deploy đó tự tạo bản phát hành `v<phiên bản>` trên GitHub.
 Quy ước: tính năng mới tăng số giữa (1.4.0 → 1.5.0), sửa lỗi tăng số cuối (1.5.0 → 1.5.1).
 
+## 1.11.1 – 31/12/2026
+- SEO: đường dẫn chuẩn (canonical), sitemap, robots, ảnh chia sẻ trỏ đúng tên miền đang chạy thay vì dala.vn (chưa hoạt động); sitemap thêm trang Bán sỉ, lọc Cà phê, Quà Tết.
+- Thêm `/llms.txt` tóm tắt sản phẩm, giá lẻ, chính sách cho trợ lý AI; dữ liệu Organization có email, liên hệ; Product có chính sách đổi trả.
+- Bảo mật: header HSTS, chống nhúng trang (clickjacking), nosniff, referrer, permissions; giới hạn 3 yêu cầu báo giá hoặc liên hệ mỗi số điện thoại trong 10 phút.
+- Trang chủ máy tính không còn xê dịch bố cục khi tải (CLS 0,128 → 0,023); ảnh, CSS, JS được cache 7 ngày.
+
 ## 1.11.0 – 31/12/2026
 - Sản phẩm thật: Cà phê Robusta rang xay túi 250 g, gói 1 kg và Set quà Tết Như Ý 2027, kèm ảnh thật, câu chuyện, cách pha, SEO. Xoá toàn bộ dữ liệu thử (đơn, khách, CTV, hoa hồng, sản phẩm cũ, bài viết, lô, Flash Sale, mã giảm giá…); bản sao lưu nằm trong các bảng `bak20261231_*`.
 - Bán lẻ có giới hạn mỗi đơn (20 hộp quà Tết, 10 kg cà phê); vượt mức thì giỏ hàng tự giảm và mời gửi yêu cầu báo giá sỉ.

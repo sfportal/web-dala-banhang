@@ -33,7 +33,7 @@ Tài liệu này mô tả đầy đủ tính năng của website DaLa và trang 
 | `/blog`, `/blog/{slug}` | Bài viết. |
 | `/chinh-sach` | Chính sách giao hàng, đổi trả, bán lẻ và bán sỉ, thanh toán, cộng tác viên, bảo mật. Nội dung CTV tự cập nhật theo cài đặt. |
 | `/lien-he` | Form liên hệ. Mỗi lần gửi tạo một phiếu hỗ trợ trong quản trị; chủ đề khiếu nại và đổi trả được ưu tiên cao. |
-| `/sitemap.xml`, `/robots.txt` | SEO. |
+| `/sitemap.xml`, `/robots.txt`, `/llms.txt` | SEO; `llms.txt` là bản tóm tắt sản phẩm, giá lẻ, chính sách cho trợ lý AI (không có giá sỉ). |
 
 Giỏ hàng là ngăn trượt dùng chung trên mọi trang, lưu trong trình duyệt. Link giới thiệu CTV dạng `?ref={mã CTV}` được ghi nhớ trong cookie (mặc định 30 ngày).
 

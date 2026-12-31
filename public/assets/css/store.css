@@ -660,7 +660,8 @@ body.cart-open .drawer-bg { opacity: 1; pointer-events: auto; }
 .acc-track .track { margin-top: 10px; }
 
 /* ---------- 2027: cà phê Robusta & quà Tết */
-.h27 .container { min-height: min(76vh, 700px); }
+.h27 .container { min-height: 0; padding-top: 24px; align-items: start; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+@media (max-width: 900px) { .h27 .container { grid-template-columns: 1fr; } }
 .h27-stage { position: relative; aspect-ratio: 1; max-width: 560px; justify-self: center; width: 100%; }
 .h27-main { position: absolute; inset: 0 6% 8% 0; border-radius: 32px; overflow: hidden; box-shadow: var(--shadow-lg); animation: popIn 1s .4s var(--ease) both; transition: transform .25s ease-out; }
 .h27-main img { width: 100%; height: 100%; object-fit: cover; }
