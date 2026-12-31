@@ -36,13 +36,13 @@ const hotline = s.shop?.hotline || '';
           <span class="split-word"><span style="animation-delay:.4s">và quà Tết</span></span>{' '}
           <span class="split-word"><span style="animation-delay:.5s">Đắk Lắk.</span></span>
         </h1>
-        <p class="lead fade-up" style="animation-delay:.7s">Robusta Tây Nguyên rang xay nguyên chất, túi 250 g. Mùa Tết có Set Như Ý: năm đặc sản Đắk Lắk trong hộp mây tre, mỗi món một lời chúc.</p>
+        <p class="lead fade-up" style="animation-delay:.7s">Cà phê Robusta Tây Nguyên, túi 250 g, đậm vị pha phin. Mùa Tết có Set Như Ý: năm đặc sản Đắk Lắk trong hộp mây tre, mỗi món một lời chúc.</p>
         <div class="ctas fade-up" style="animation-delay:.85s">
           {gift && <a href={`/san-pham/${gift.slug}`} class="btn sun">Chọn quà Tết Như Ý <span class="shine"></span></a>}
           {coffee && <a href={`/san-pham/${coffee.slug}`} class="btn ghost">Mua cà phê Robusta</a>}
         </div>
         <div class="trust fade-up" style="animation-delay:1s">
-          <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L20 7"/></svg>Rang xay nguyên chất</span>
+          <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L20 7"/></svg>Robusta Tây Nguyên</span>
           <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L20 7"/></svg>COD toàn quốc</span>
           <a class="chip" href="/ban-si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L20 7"/></svg>Đại lý, doanh nghiệp: báo giá sỉ</a>
         </div>
@@ -56,7 +56,7 @@ const hotline = s.shop?.hotline || '';
   </section>
 
   <div class="promise" aria-hidden="true"><div class="track">
-    {[0, 1].map(() => ['Robusta Tây Nguyên – Đắk Lắk', 'Rang xay nguyên chất', 'Hộp quà mây tre', 'An Khang · May Mắn · Mỹ Mãn', 'Giao hàng toàn quốc', 'Đại lý, doanh nghiệp nhận báo giá sỉ'].map((t) => <span>{t}</span>))}
+    {[0, 1].map(() => ['Robusta Tây Nguyên – Đắk Lắk', 'Đậm vị Robusta', 'Hộp quà mây tre', 'An Khang · May Mắn · Mỹ Mãn', 'Giao hàng toàn quốc', 'Đại lý, doanh nghiệp nhận báo giá sỉ'].map((t) => <span>{t}</span>))}
   </div></div>
 
   {cat.flash && flashItems.length > 0 && (
@@ -133,7 +133,7 @@ const hotline = s.shop?.hotline || '';
         <div class="visual photo" data-reveal="left"><img class="hero-img" src={coffee.image_bg || coffee.image} alt={`${coffee.name} ${coffee.subtitle}`} loading="lazy" width="900" height="900" /></div>
         <div data-reveal>
           <div class="eyebrow">Robusta Tây Nguyên – Đắk Lắk</div>
-          <h2>Cà phê Robusta rang xay nguyên chất</h2>
+          <h2>Cà phê Robusta DaLa, túi 250 g</h2>
           <p class="lead">{coffee.story}</p>
           <div class="facts"><div class="fact"><b>Robusta</b><span>loại hạt</span></div><div class="fact"><b>250 g</b><span>mỗi túi</span></div><div class="fact"><b>20–25 g</b><span>một phin</span></div></div>
           <div class="buy-row">

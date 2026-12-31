@@ -3,7 +3,7 @@ export const GIFT_ITEMS = [
   { name: 'Mật ong', wish: 'An Khang', to: 'Trao cha mẹ, ông bà', img: '/assets/img/qua-mat-ong.webp' },
   { name: 'Hạt điều', wish: 'May Mắn', to: 'Trao bạn bè, đồng nghiệp', img: '/assets/img/qua-hat-dieu.webp' },
   { name: 'Hạt macca', wish: 'Mỹ Mãn', to: 'Trao vợ chồng trẻ, nhà mới', img: '/assets/img/qua-macca.webp' },
-  { name: 'Cà phê Robusta 250 g', wish: '', note: 'Rang xay nguyên chất', to: 'Trao đối tác, người đi làm', img: '/assets/img/qua-ca-phe.webp' },
+  { name: 'Cà phê Robusta 250 g', wish: '', note: 'Đậm vị Robusta', to: 'Trao đối tác, người đi làm', img: '/assets/img/qua-ca-phe.webp' },
   { name: 'Táo', wish: '', note: 'Món thứ năm', to: 'Ảnh đang cập nhật', img: null },
 ];
 

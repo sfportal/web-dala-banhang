@@ -11,7 +11,7 @@ export async function GET({ url }) {
   const lines = [
     `# DaLa – ${shop.legal_name || 'HTX DaLa'}`,
     '',
-    `> Cà phê Robusta Tây Nguyên – Đắk Lắk rang xay nguyên chất và Set quà Tết Như Ý (5 đặc sản Đắk Lắk trong hộp mây tre). Bán lẻ giao toàn quốc; đại lý, quán, văn phòng, doanh nghiệp nhận báo giá sỉ riêng.`,
+    `> Cà phê Robusta Tây Nguyên – Đắk Lắk (túi 250 g) và Set quà Tết Như Ý (5 đặc sản Đắk Lắk trong hộp mây tre). Bán lẻ giao toàn quốc; đại lý, quán, văn phòng, doanh nghiệp nhận báo giá sỉ riêng.`,
     '',
     `Liên hệ: ${[shop.hotline && `hotline, Zalo ${shop.hotline}`, shop.email, shop.address].filter(Boolean).join(' · ')}`,
     '',

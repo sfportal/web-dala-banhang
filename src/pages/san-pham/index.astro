@@ -9,15 +9,15 @@ const cat = await loadCatalog(env);
 const loai = Astro.url.searchParams.get('loai') || '';
 const filters = [['', 'Tất cả'], ['caphe', 'Cà phê Robusta'], ['qua', 'Quà Tết']];
 const match = (p, f) => !f || p.line === f;
-const title = loai === 'qua' ? 'Set quà Tết Như Ý 2027: 5 đặc sản Đắk Lắk' : loai === 'caphe' ? 'Cà phê Robusta rang xay nguyên chất Đắk Lắk' : 'Sản phẩm DaLa: cà phê Robusta và quà Tết Đắk Lắk';
+const title = loai === 'qua' ? 'Set quà Tết Như Ý 2027: 5 đặc sản Đắk Lắk' : loai === 'caphe' ? 'Cà phê Robusta Tây Nguyên – Đắk Lắk' : 'Sản phẩm DaLa: cà phê Robusta và quà Tết Đắk Lắk';
 const list = { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: cat.products.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${env.SITE_URL || Astro.url.origin}/san-pham/${p.slug}`, name: p.name })) };
 ---
-<Store title={`${title} | DaLa`} description="Cà phê Robusta Tây Nguyên rang xay nguyên chất túi 250 g, mua theo ký, và Set quà Tết Như Ý hộp mây tre. Đại lý, doanh nghiệp nhận báo giá sỉ." active={loai === 'qua' ? 'combo' : 'products'} path={loai ? `/san-pham?loai=${loai}` : '/san-pham'} jsonld={[list]}>
+<Store title={`${title} | DaLa`} description="Cà phê Robusta Tây Nguyên – Đắk Lắk túi 250 g và Set quà Tết Như Ý hộp mây tre. Đại lý, doanh nghiệp nhận báo giá sỉ." active={loai === 'qua' ? 'combo' : 'products'} path={loai ? `/san-pham?loai=${loai}` : '/san-pham'} jsonld={[list]}>
   <section class="section" style="padding-top:40px">
     <div class="container">
       <div class="eyebrow">Từ đại ngàn Tây Nguyên</div>
       <h1 style="font-size:clamp(2rem,4.5vw,3.4rem)">{loai === 'qua' ? 'Quà Tết Như Ý' : loai === 'caphe' ? 'Cà phê Robusta' : 'Sản phẩm DaLa'}</h1>
-      <p class="lead">Cà phê Robusta rang xay nguyên chất mua theo túi hoặc theo ký, và hộp quà Tết năm đặc sản Đắk Lắk. Giá trên web là giá bán lẻ.</p>
+      <p class="lead">Cà phê Robusta Tây Nguyên túi 250 g, và hộp quà Tết năm đặc sản Đắk Lắk. Giá trên web là giá bán lẻ.</p>
       <div class="filters" id="filters" style="margin-top:24px">
         {filters.map(([k, l]) => <button class:list={[{ on: k === loai }]} data-f={k}>{l}</button>)}
       </div>

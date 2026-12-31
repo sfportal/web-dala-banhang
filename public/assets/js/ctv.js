@@ -147,8 +147,8 @@
       const code = data.me.code;
       const cap = {
         'SET-TET-NHUY': 'Tết này biếu gì cho trọn? Set quà Tết Như Ý DaLa: mật ong An Khang, hạt điều May Mắn, hạt macca Mỹ Mãn, cà phê Robusta và táo trong hộp mây tre. Mỗi món, một lời chúc.',
-        'CF-ROB-250': 'Cà phê Robusta Tây Nguyên – Đắk Lắk rang xay nguyên chất, túi 250 g. Pha phin đậm vị cho buổi sáng.',
-        'CF-ROB-1KG': 'Uống cà phê mỗi ngày? Mua theo ký cho lợi: 1 kg Robusta rang xay (4 túi 250 g).',
+        'CF-ROB-250': 'Cà phê Robusta Tây Nguyên – Đắk Lắk, túi 250 g. Pha phin đậm vị cho buổi sáng.',
+        'CF-ROB-1KG': 'Uống cà phê mỗi ngày? Mua theo ký cho lợi: 1 kg cà phê Robusta (4 túi 250 g).',
       };
       const picks = cat.products.filter((p) => cap[p.sku]);
       $('#kit').innerHTML = picks.map((p) => {

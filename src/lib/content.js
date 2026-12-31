@@ -2,7 +2,7 @@
 // wholesale: nhóm khách mua sỉ → không hiện giá sỉ, dẫn tới trang /ban-si để nhận báo giá
 export const PERSONAS = [
   { id: 'gia-dinh', ico: '🏠', label: 'Gia đình', who: 'Mua 1–10 kg · dùng hằng ngày', quote: 'Sáng nào cũng cần một phin cà phê ngon, mua lại theo tháng.',
-    needs: ['Robusta rang xay nguyên chất', 'Túi 250 g dễ dùng, mở dần từng túi', 'Mua theo ký, giao tận nhà'] },
+    needs: ['Cà phê Robusta Tây Nguyên, đậm vị pha phin', 'Túi 250 g dễ dùng, mở dần từng túi', 'Mua theo ký, giao tận nhà'] },
   { id: 'qua-bieu', ico: '🧧', label: 'Quà biếu Tết', who: 'Biếu cha mẹ, người thân, bạn bè', quote: 'Quà Tết phải có lời chúc, có đặc sản quê mình.',
     needs: ['Hộp mây tre, năm đặc sản Đắk Lắk', 'Lời chúc An Khang, May Mắn, Mỹ Mãn in trên nhãn', 'Mua lẻ 1–20 hộp, giao toàn quốc'] },
   { id: 'van-phong', ico: '💼', label: 'Văn phòng', who: 'Mua 11–50 kg · pha cho cả phòng', quote: 'Cần cà phê đều vị, đặt định kỳ, có hoá đơn.',
@@ -15,14 +15,14 @@ export const PERSONAS = [
 
 export const JOURNEY = [
   { ico: '🌄', title: 'Đại ngàn Tây Nguyên', text: 'Cà phê Robusta từ vùng Đắk Lắk, nơi cây cà phê gắn với đời sống bao thế hệ.' },
-  { ico: '🔥', title: 'Rang xay nguyên chất', text: 'Hạt Robusta rang xay nguyên chất, đóng túi 250 g mang thương hiệu DaLa.' },
+  { ico: '🔥', title: 'Đậm vị Robusta', text: 'Hạt Robusta đóng túi 250 g mang thương hiệu DaLa.' },
   { ico: '🧺', title: 'Hộp quà mây tre', text: 'Mùa Tết, cà phê cùng mật ong, hạt điều, hạt macca và táo vào hộp nan tre Như Ý.' },
   { ico: '🤝', title: 'Cộng tác viên, đại lý', text: 'Khách lẻ mua qua website hoặc cộng tác viên; quán, đại lý, doanh nghiệp nhận báo giá sỉ.' },
   { ico: '🚚', title: 'Giao tận nơi', text: 'DaLa đóng gói, giao hàng toàn quốc và thu tiền, chăm sóc khách sau mua.' },
 ];
 
 export const FAQS = [
-  ['Cà phê DaLa là loại gì?', 'Cà phê Robusta từ Tây Nguyên – Đắk Lắk, rang xay nguyên chất, đóng túi 250 g. Giá niêm yết 160.000đ/kg; mua lẻ trên website 38.000đ/túi (152.000đ/kg).'],
+  ['Cà phê DaLa là loại gì?', 'Cà phê Robusta từ Tây Nguyên – Đắk Lắk, đóng túi 250 g. Giá niêm yết 160.000đ/kg; mua lẻ trên website 38.000đ/túi (152.000đ/kg).'],
   ['Pha cà phê phin thế nào cho ngon?', 'Tráng phin bằng nước sôi, cho 20–25 g cà phê, gài nắp nhẹ. Rót khoảng 20 ml nước 92–96°C, chờ 30 giây cho cà phê nở, rồi rót đầy phin và chờ nhỏ giọt hết. Thêm sữa hoặc đá tùy thích.'],
   ['Trong Set quà Tết Như Ý có gì?', 'Năm món trong hộp mây tre: mật ong An Khang, hạt điều May Mắn, hạt macca Mỹ Mãn, cà phê Robusta 250 g và táo. Giá niêm yết 420.000đ, mua lẻ trên website 398.000đ/hộp.'],
   ['Tôi muốn mua nhiều, có giá sỉ không?', 'Có. Từ 21 hộp quà Tết hoặc từ 11 kg cà phê một đơn là giá sỉ theo bậc số lượng. Bạn gửi yêu cầu ở trang Bán sỉ hoặc gọi, nhắn Zalo, DaLa báo giá riêng kèm ảnh hàng thật.'],

@@ -14,7 +14,7 @@ const pre = q.get('sp') || '';
 const buyer = { 'doanh-nghiep': 'doanh_nghiep', 'van-phong': 'van_phong', 'quan-dai-ly': 'dai_ly' }[nhom] || '';
 const choices = [
   ...cat.products.filter((p) => p.line === 'qua').map((p) => [p.sku, `${p.name} (hộp)`]),
-  ['CF-KG', 'Cà phê Robusta rang xay (kg)'],
+  ['CF-KG', 'Cà phê Robusta DaLa (kg)'],
 ];
 const preSku = pre.startsWith('CF-') ? 'CF-KG' : pre || (nhom === 'doanh-nghiep' ? choices[0]?.[0] : nhom ? 'CF-KG' : '');
 const groups = [
