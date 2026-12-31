@@ -16,3 +16,7 @@ export const CTV_BONUS = {
 
 // Ngưỡng chuyển sang giá sỉ (giá sỉ không công khai)
 export const WHOLESALE_FROM = { gift: 21, coffee_kg: 11 };
+
+// Truy xuất nguồn gốc (trang /truy-xuat, /lo/{mã}, API /api/lot): sản phẩm chưa có QR truy xuất trên bao bì nên tạm ẩn.
+// Khi DaLa có truy xuất thật, đổi thành true là mở lại (code giữ nguyên).
+export const TRACE_ENABLED = false;

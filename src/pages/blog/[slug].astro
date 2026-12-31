@@ -11,12 +11,12 @@ const paras = String(p.body || '').split(/\n{2,}/).filter(Boolean);
 <Store title={p.seo_title || `${p.title} | DaLa`} description={p.seo_desc || p.excerpt} image={p.cover} path={`/blog/${p.slug}`} jsonld={[ld]}>
   <article class="section" style="padding-top:30px"><div class="container">
     <div class="prose">
-      <nav class="crumbs"><a href="/">Trang chủ</a> / <a href="/blog">Góc dinh dưỡng</a></nav>
+      <nav class="crumbs"><a href="/">Trang chủ</a> / <a href="/blog">Tin tức</a></nav>
       <h1 style="font-size:clamp(2rem,4.5vw,3rem)">{p.title}</h1>
       <p class="lead">{p.excerpt}</p>
       {p.cover && <div class="post-cover"><img src={p.cover} alt="" /></div>}
       {paras.map((x) => <p>{x}</p>)}
-      <div class="panel" style="margin-top:30px"><b>Thử sản phẩm DaLa</b><p class="muted">Không đường thêm, QR truy xuất từng lô. Nhập CHAOBAN giảm 10% đơn đầu.</p><a class="btn sun sm" href="/san-pham">Xem sản phẩm</a></div>
+      <div class="panel" style="margin-top:30px"><b>Cà phê và quà Tết DaLa</b><p class="muted">Cà phê Robusta Tây Nguyên túi 250 g và Set quà Tết Như Ý hộp mây tre. Giao toàn quốc; đại lý, doanh nghiệp nhận báo giá sỉ.</p><a class="btn sun sm" href="/san-pham">Xem sản phẩm</a></div>
     </div>
   </div></article>
 </Store>

@@ -2,6 +2,8 @@
 import { env } from 'cloudflare:workers';
 import Store from '../layouts/Store.astro';
 import { all } from '../lib/db.js';
+import { TRACE_ENABLED } from '../lib/policy.js';
+if (!TRACE_ENABLED) return Astro.redirect('/san-pham', 302);
 const ma = Astro.url.searchParams.get('ma');
 if (ma) return Astro.redirect(`/lo/${encodeURIComponent(ma.trim().toUpperCase())}`, 302);
 const lots = await all(env, 'SELECT l.code, p.name, p.subtitle FROM lots l LEFT JOIN products p ON p.id=l.product_id ORDER BY l.id DESC LIMIT 6');
