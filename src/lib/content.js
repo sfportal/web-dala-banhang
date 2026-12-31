@@ -22,9 +22,9 @@ export const JOURNEY = [
 ];
 
 export const FAQS = [
-  ['Cà phê DaLa là loại gì?', 'Cà phê Robusta từ Tây Nguyên – Đắk Lắk, đóng túi 250 g. Giá niêm yết 160.000đ/kg; mua lẻ trên website 38.000đ/túi (152.000đ/kg).'],
+  ['Cà phê DaLa là loại gì?', 'Cà phê Robusta từ Tây Nguyên – Đắk Lắk, đóng túi 250 g. Giá 40.000đ/túi 250 g, 160.000đ/kg.'],
   ['Pha cà phê phin thế nào cho ngon?', 'Tráng phin bằng nước sôi, cho 20–25 g cà phê, gài nắp nhẹ. Rót khoảng 20 ml nước 92–96°C, chờ 30 giây cho cà phê nở, rồi rót đầy phin và chờ nhỏ giọt hết. Thêm sữa hoặc đá tùy thích.'],
-  ['Trong Set quà Tết Như Ý có gì?', 'Năm món trong hộp mây tre: mật ong An Khang, hạt điều May Mắn, hạt macca Mỹ Mãn, cà phê Robusta 250 g và táo. Giá niêm yết 420.000đ, mua lẻ trên website 398.000đ/hộp.'],
+  ['Trong Set quà Tết Như Ý có gì?', 'Năm món trong hộp mây tre: mật ong An Khang, hạt điều May Mắn, hạt macca Mỹ Mãn, cà phê Robusta 250 g và táo. Giá 420.000đ/hộp.'],
   ['Tôi muốn mua nhiều, có giá sỉ không?', 'Có. Từ 21 hộp quà Tết hoặc từ 11 kg cà phê một đơn là giá sỉ theo bậc số lượng. Bạn gửi yêu cầu ở trang Bán sỉ hoặc gọi, nhắn Zalo, DaLa báo giá riêng kèm ảnh hàng thật.'],
   ['Tôi có thể thanh toán bằng cách nào?', 'Hai cách: chuyển khoản qua mã VietQR (hệ thống tự xác nhận khi tiền về) hoặc trả tiền mặt khi nhận hàng (COD).'],
   ['Phí giao hàng tính thế nào?', 'Phí được tính tự động theo địa chỉ, khối lượng và kích thước kiện hàng qua các hãng vận chuyển. Hộp quà có hũ thủy tinh và chai mật ong được đóng gói chống sốc.'],
